@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Service & Pickup | التسليم</title>
+    <title>Service &amp; Pickup</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         :root { --bg: #064e3b; --card: #065f46; --accent: #34d399; }
@@ -26,16 +26,16 @@
 <div id="lock-screen">
     <h2>دخول شاشة التسليم</h2>
     <input type="password" id="pin" placeholder="أدخل كود الدخول">
-    <button class="f-btn active" onclick="unlockService()">دخول</button>
+    <button type="button" class="f-btn active" onclick="unlockService()">دخول</button>
 </div>
 
 <h1 style="text-align:center; margin-bottom:14px;">التسليم وتجميع الأوردرات</h1>
 
 <div class="filters">
-    <button class="f-btn active" onclick="setFilter('all', this)">تجميع الكل (جاهز)</button>
-    <button class="f-btn" onclick="setFilter('Online', this)">أونلاين (جاهز)</button>
-    <button class="f-btn" onclick="setFilter('Cashier', this)">الكاشير (جاهز)</button>
-    <button class="f-btn" onclick="setFilter('Delivered', this)">تم تسليمها</button>
+    <button type="button" class="f-btn active" onclick="setFilter('all', this)">تجميع الكل (جاهز)</button>
+    <button type="button" class="f-btn" onclick="setFilter('Online', this)">أونلاين (جاهز)</button>
+    <button type="button" class="f-btn" onclick="setFilter('Cashier', this)">الكاشير (جاهز)</button>
+    <button type="button" class="f-btn" onclick="setFilter('Delivered', this)">تم تسليمها</button>
 </div>
 
 <div class="grid" id="grid"></div>
@@ -57,22 +57,22 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    if(sessionStorage.getItem('authorized_service.html') === 'true') document.getElementById('lock-screen').style.display = 'none';
+    if(sessionStorage.getItem("authorized_service.html") === "true") document.getElementById("lock-screen").style.display = "none";
     window.unlockService = () => {
-        if(document.getElementById('pin').value === '4444') {
-            sessionStorage.setItem('authorized_service.html', 'true');
-            document.getElementById('lock-screen').style.display = 'none';
-        } else alert('كود غير صحيح');
+        if(document.getElementById("pin").value.trim() === "4444") {
+            sessionStorage.setItem("authorized_service.html", "true");
+            document.getElementById("lock-screen").style.display = "none";
+        } else alert("كود غير صحيح");
     };
 
     let orders = {};
-    let filterMode = 'all';
-    onValue(ref(db, 'orders'), (s) => { orders = s.exists() ? s.val() : {}; render(); });
+    let filterMode = "all";
+    onValue(ref(db, "orders"), (s) => { orders = s.exists() ? s.val() : {}; render(); });
 
     window.setFilter = (m, btn) => {
         filterMode = m;
-        document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
         render();
     };
 
@@ -81,13 +81,13 @@
         const list = Object.entries(orders).filter(([_, o]) => {
             if(seenNums.has(o.orderNum)) return false;
             seenNums.add(o.orderNum);
-            if(filterMode === 'Delivered') return o.status === 'Delivered';
-            if(o.status !== 'Done') return false;
-            if(filterMode === 'all') return true;
+            if(filterMode === "Delivered") return o.status === "Delivered";
+            if(o.status !== "Done") return false;
+            if(filterMode === "all") return true;
             return o.source === filterMode;
         });
 
-        const grid = document.getElementById('grid');
+        const grid = document.getElementById("grid");
         if(!list.length) {
             grid.innerHTML = `<p style="text-align:center; grid-column:1/-1; font-size:1.3rem;">لا توجد طلبات في هذا القسم حالياً.</p>`;
             return;
@@ -99,12 +99,12 @@
                 <h2>${o.customerName}</h2>
                 <p>📞 ${o.customerPhone} | [${o.source}]</p>
                 <p style="margin-top:8px;">${(o.items||[]).map(i => i.name + (i.addons?.length ? ' ('+i.addons.join(', ')+')' : '')).join(' + ')}</p>
-                ${o.status === 'Done' ? `<button class="btn" onclick="deliverOrder('${key}')">تأكيد التسليم</button>` : `<p style="margin-top:10px; color:#a7f3d0;">تم التسليم ✓</p>`}
+                ${o.status === "Done" ? `<button type="button" class="btn" onclick="deliverOrder('${key}')">تأكيد التسليم</button>` : `<p style="margin-top:10px; color:#a7f3d0;">تم التسليم ✓</p>`}
             </div>
-        `).join('');
+        `).join("");
     }
 
-    window.deliverOrder = (key) => update(ref(db, `orders/${key}`), { status: 'Delivered' });
+    window.deliverOrder = (key) => update(ref(db, `orders/${key}`), { status: "Delivered" });
 </script>
 </body>
 </html>

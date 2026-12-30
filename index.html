@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Store | المتجر</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <title>Store &amp; Order</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #fff7ed;
@@ -13,6 +13,8 @@
             --primary: #ea580c;
             --primary-hover: #c2410c;
             --border: #fed7aa;
+            --success: #16a34a;
+            --danger: #dc2626;
         }
         body.dark {
             --bg: #120d0a;
@@ -21,7 +23,14 @@
             --border: #3b281e;
         }
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 100px; overflow-x: hidden; transition: background 0.3s, color 0.3s; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 100px;
+            overflow-x: hidden;
+            transition: background 0.25s, color 0.25s;
+        }
 
         #emoji-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: none; }
         #emoji-bg.active { display: block; }
@@ -45,7 +54,7 @@
             top: 0;
             z-index: 50;
         }
-        .brand h1 { font-size: 1.35rem; color: var(--primary); font-weight: 800; }
+        .brand h1 { font-size: 1.35rem; color: var(--primary); font-weight: 900; }
         .brand span { font-size: 0.85rem; opacity: 0.8; }
 
         .btn {
@@ -55,22 +64,35 @@
             padding: 9px 15px;
             border-radius: 10px;
             cursor: pointer;
-            font-weight: 700;
-            transition: transform 0.2s, background 0.2s;
+            font-weight: 800;
+            transition: transform 0.15s, background 0.15s;
         }
         .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
         .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        .btn-danger { background: var(--danger); }
 
-        .container { max-width: 1120px; margin: 20px auto; padding: 0 15px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+        .container { max-width: 1140px; margin: 20px auto; padding: 0 15px; }
+        .cat-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .cat-chip {
+            padding: 7px 14px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 18px; }
         .card {
             background: var(--card);
             border: 2px solid var(--border);
             border-radius: 16px;
-            padding: 18px;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            padding: 16px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,0.08); }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0,0,0,0.08); }
         .prod-img {
             width: 100%;
             height: 120px;
@@ -81,9 +103,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.2rem;
+            font-size: 2.1rem;
         }
-        .price { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin: 8px 0; }
+        .price { font-size: 1.15rem; font-weight: 900; color: var(--primary); margin: 6px 0; }
         .addons { margin: 8px 0; font-size: 0.9rem; }
         .addons label { display: block; margin-bottom: 4px; cursor: pointer; }
 
@@ -95,14 +117,11 @@
             margin-bottom: 20px;
             text-align: center;
             display: none;
-            animation: softFade 0.35s ease;
         }
-        @keyframes softFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .soft-float { display: inline-block; font-size: 2rem; animation: gentleBob 1.8s ease-in-out infinite; }
         @keyframes gentleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-
         .progress-track { width: 100%; height: 12px; background: var(--border); border-radius: 99px; overflow: hidden; margin: 12px 0; }
-        .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.45s ease; }
+        .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.4s ease; }
 
         .cart-bar {
             position: fixed;
@@ -120,12 +139,20 @@
 
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
         .modal-content { background: var(--card); color: var(--text); width: 100%; max-width: 450px; border-radius: 16px; padding: 22px; max-height: 90vh; overflow-y: auto; }
-        input, textarea { width: 100%; padding: 9px; margin: 6px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+        input, textarea {
+            width: 100%;
+            padding: 9px;
+            margin: 6px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+        }
         .pay-btns { display: flex; gap: 8px; margin: 10px 0; }
-        .pay-btn { flex: 1; padding: 9px; border-radius: 8px; border: 2px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-weight: 700; }
+        .pay-btn { flex: 1; padding: 9px; border-radius: 8px; border: 2px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-weight: 800; }
         .pay-btn.active { border-color: var(--primary); background: rgba(234, 88, 12, 0.14); }
 
-        #secret-btn { position: fixed; bottom: 6px; left: 6px; width: 16px; height: 16px; background: rgba(128,128,128,0.2); border: none; border-radius: 4px; cursor: pointer; z-index: 9999; }
+        #secret-btn { position: fixed; bottom: 6px; left: 6px; width: 16px; height: 16px; background: rgba(128,128,128,0.22); border: none; border-radius: 4px; cursor: pointer; z-index: 9999; }
         .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
         .hub-card { background: var(--primary); color: #fff; padding: 14px 8px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; }
     </style>
@@ -137,14 +164,14 @@
 <div class="app-layer">
     <header>
         <div class="brand">
-            <h1 id="store-name">ماركت الكرواسون</h1>
-            <span id="store-grade">اطلب أونلاين واستلم فوراً</span>
+            <h1 id="store-name"></h1>
+            <span id="store-grade"></span>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span id="user-badge" style="font-size:0.85rem; opacity:0.85;"></span>
-            <button class="btn btn-outline" onclick="toggleLang()">EN / عربي</button>
-            <button class="btn btn-outline" onclick="toggleDark()">🌙 / ☀️</button>
-            <button class="btn" id="auth-btn" onclick="openAuthModal()">تسجيل الدخول</button>
+            <button type="button" class="btn btn-outline" onclick="toggleLang()">EN / عربي</button>
+            <button type="button" class="btn btn-outline" onclick="toggleDark()">🌙 / ☀️</button>
+            <button type="button" class="btn" id="auth-btn" onclick="openAuthModal()">تسجيل الدخول</button>
         </div>
     </header>
 
@@ -152,12 +179,13 @@
         <div id="tracker-box" class="tracker-box">
             <div class="soft-float">🥐</div>
             <h3>طلبك رقم <span id="track-num">#</span></h3>
-            <p id="track-status" style="color:var(--primary); font-weight:800; font-size:1.15rem; margin-top:4px;"></p>
+            <p id="track-status" style="color:var(--primary); font-weight:900; font-size:1.15rem; margin-top:4px;"></p>
             <div class="progress-track"><div class="progress-fill" id="track-progress"></div></div>
-            <p id="track-note" style="color:#16a34a; font-weight:700;"></p>
+            <p id="track-note" style="color:var(--success); font-weight:800;"></p>
             <div id="cancel-area" style="margin-top:10px;"></div>
         </div>
 
+        <div class="cat-bar" id="cat-bar"></div>
         <div class="grid" id="products-grid"></div>
     </div>
 
@@ -166,7 +194,7 @@
             <strong id="cart-count">0</strong> <span id="lbl-items">أصناف</span> |
             <span id="lbl-total">الإجمالي</span>: <strong id="cart-total">0</strong> <span id="lbl-curr">ج.م</span>
         </div>
-        <button class="btn" id="btn-checkout" onclick="openCheckout()">إتمام الطلب</button>
+        <button type="button" class="btn" id="btn-checkout" onclick="openCheckout()">إتمام الطلب</button>
     </div>
 </div>
 
@@ -177,12 +205,12 @@
         <input type="email" id="auth-email" placeholder="البريد الإلكتروني">
         <input type="password" id="auth-pass" placeholder="كلمة المرور">
         <div style="display:flex; gap:8px; margin-top:8px;">
-            <button class="btn" style="flex:1;" onclick="emailLogin()">دخول</button>
-            <button class="btn btn-outline" style="flex:1;" onclick="emailSignup()">حساب جديد</button>
+            <button type="button" class="btn" style="flex:1;" onclick="emailLogin()">دخول</button>
+            <button type="button" class="btn btn-outline" style="flex:1;" onclick="emailSignup()">حساب جديد</button>
         </div>
-        <button class="btn" style="width:100%; margin-top:10px; background:#db4437;" onclick="googleLogin()">Google</button>
-        <button class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="logoutUser()">خروج</button>
-        <button class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeModal('auth-modal')">إغلاق</button>
+        <button type="button" class="btn" style="width:100%; margin-top:10px; background:#db4437;" onclick="googleLogin()">Google</button>
+        <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="logoutUser()">خروج</button>
+        <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeModal('auth-modal')">إغلاق</button>
     </div>
 </div>
 
@@ -215,7 +243,7 @@
     </div>
 </div>
 
-<!-- نافذة الشاشات -->
+<!-- بوابة الشاشات -->
 <div class="modal" id="secret-modal">
     <div class="modal-content" style="text-align:center;">
         <h3>لوحة الشاشات</h3>
@@ -239,7 +267,7 @@
     </div>
 </div>
 
-<button id="secret-btn" onclick="openSecret()"></button>
+<button type="button" id="secret-btn" onclick="openSecret()"></button>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -260,233 +288,279 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    const defaultProducts = [
-        { id: "p1", nameAr: "كرواسون كلاسيك", nameEn: "Classic Croissant", price: 50, cost: 40, img: "🥐", addons: [{name:"نوتيلا", price:15}, {name:"لوتس", price:15}] },
-        { id: "p2", nameAr: "كرواسون جبنة", nameEn: "Cheese Croissant", price: 45, cost: 30, img: "🧀", addons: [{name:"شيدر", price:10}] }
-    ];
+    const dictArToEn = {
+        "كرواسون": "Croissant", "جبنة": "Cheese", "نوتيلا": "Nutella",
+        "لوتس": "Lotus", "قهوة": "Coffee", "عصير": "Juice", "شاي": "Tea"
+    };
+    const dictEnToAr = Object.fromEntries(Object.entries(dictArToEn).map(([ar, en]) => [en.toLowerCase(), ar]));
+
+    function autoTranslate(name, targetLang) {
+        if(!name) return "";
+        return name.split(/\s+/).map(w => targetLang === "en" ? (dictArToEn[w] || w) : (dictEnToAr[w.toLowerCase()] || w)).join(" ");
+    }
 
     let products = [];
-    let settings = { name: "ماركت الكرواسون", grade: "اطلب أونلاين واستلم فوراً", theme: "#ea580c", bgColor: "#fff7ed", dark: false, lang: "ar", emojiBg: true, emojiChar: "🥐" };
+    let settings = { name: "", grade: "", theme: "#ea580c", bgColor: "#fff7ed", dark: false, lang: "ar", emojiBg: true, emojiChar: "🥐" };
+    let activeCategory = "all";
     let cart = [];
     let selectedPay = "كاش";
     let pendingTarget = null;
-    let isSubmittingOrder = false;
+    let isSubmitting = false;
+
+    function cacheAll() {
+        localStorage.setItem("app_products", JSON.stringify(products));
+        localStorage.setItem("app_settings", JSON.stringify(settings));
+    }
+
+    try {
+        const cp = JSON.parse(localStorage.getItem("app_products"));
+        const cs = JSON.parse(localStorage.getItem("app_settings"));
+        if(Array.isArray(cp)) products = cp;
+        if(cs) settings = { ...settings, ...cs };
+    } catch (e) {}
 
     onAuthStateChanged(auth, (user) => {
-        document.getElementById('user-badge').innerText = user ? (user.email || "Google") : "";
-        document.getElementById('auth-btn').innerText = user ? "الحساب" : "تسجيل الدخول";
-        if(user && user.email) document.getElementById('cust-email').value = user.email;
+        document.getElementById("user-badge").innerText = user ? (user.email || "Google") : "";
+        document.getElementById("auth-btn").innerText = user ? "الحساب" : "تسجيل الدخول";
+        if(user && user.email) document.getElementById("cust-email").value = user.email;
     });
 
-    window.emailLogin = () => signInWithEmailAndPassword(auth, authEmail(), authPass()).then(() => closeModal('auth-modal')).catch(e => alert(e.message));
-    window.emailSignup = () => createUserWithEmailAndPassword(auth, authEmail(), authPass()).then(() => closeModal('auth-modal')).catch(e => alert(e.message));
-    window.googleLogin = () => signInWithPopup(auth, new GoogleAuthProvider()).then(() => closeModal('auth-modal')).catch(e => alert(e.message));
-    window.logoutUser = () => signOut(auth).then(() => closeModal('auth-modal'));
-    const authEmail = () => document.getElementById('auth-email').value.trim();
-    const authPass = () => document.getElementById('auth-pass').value;
+    window.emailLogin = () => signInWithEmailAndPassword(auth, val("auth-email"), val("auth-pass")).then(() => closeModal("auth-modal")).catch(e => alert(e.message));
+    window.emailSignup = () => createUserWithEmailAndPassword(auth, val("auth-email"), val("auth-pass")).then(() => closeModal("auth-modal")).catch(e => alert(e.message));
+    window.googleLogin = () => signInWithPopup(auth, new GoogleAuthProvider()).then(() => closeModal("auth-modal")).catch(e => alert(e.message));
+    window.logoutUser = () => signOut(auth).then(() => closeModal("auth-modal"));
+    const val = (id) => document.getElementById(id).value.trim();
 
-    onValue(ref(db, 'settings'), (snap) => {
-        if(snap.exists()) settings = { ...settings, ...snap.val() };
-        applyUI();
-        renderProducts();
-    });
-
-    onValue(ref(db, 'products'), (snap) => {
+    onValue(ref(db, "settings"), (snap) => {
         if(snap.exists()) {
-            const val = snap.val();
-            products = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
-        } else {
-            products = defaultProducts;
-            set(ref(db, 'products'), defaultProducts);
+            settings = { ...settings, ...snap.val() };
+            cacheAll();
         }
+        applyUI();
+        renderCategories();
         renderProducts();
     });
 
-    onValue(ref(db, 'orders'), (snap) => {
-        const lastId = localStorage.getItem('my_order_firebase_id');
-        if(!lastId || !snap.exists()) return;
-        const myOrder = snap.val()[lastId];
+    onValue(ref(db, "products"), (snap) => {
+        if(snap.exists()) {
+            const raw = snap.val();
+            products = Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw);
+            cacheAll();
+        }
+        renderCategories();
+        renderProducts();
+    });
+
+    onValue(ref(db, "orders"), (snap) => {
+        const lastKey = localStorage.getItem("my_last_order_key");
+        if(!lastKey || !snap.exists()) return;
+        const myOrder = snap.val()[lastKey];
         if(!myOrder) return;
 
-        document.getElementById('tracker-box').style.display = 'block';
-        document.getElementById('track-num').innerText = '#' + myOrder.orderNum;
-        document.getElementById('track-status').innerText = myOrder.status;
-        document.getElementById('track-note').innerText = myOrder.chefNote ? `ملاحظة الشيف: ${myOrder.chefNote}` : '';
+        document.getElementById("tracker-box").style.display = "block";
+        document.getElementById("track-num").innerText = "#" + myOrder.orderNum;
+        document.getElementById("track-status").innerText = myOrder.status;
+        document.getElementById("track-note").innerText = myOrder.chefNote ? `ملاحظة الشيف: ${myOrder.chefNote}` : "";
 
-        const progMap = { "Pending": 15, "Started Preparing": 45, "Almost Done": 78, "Done": 100, "Delivered": 100, "Cancelled": 0 };
-        document.getElementById('track-progress').style.width = (progMap[myOrder.status] ?? 15) + '%';
+        const pctMap = { "Pending": 15, "Started Preparing": 45, "Almost Done": 78, "Done": 100, "Delivered": 100, "Cancelled": 0 };
+        document.getElementById("track-progress").style.width = (pctMap[myOrder.status] ?? 15) + "%";
 
-        const cancelArea = document.getElementById('cancel-area');
+        const cancelArea = document.getElementById("cancel-area");
         if(myOrder.status === "Pending") {
-            cancelArea.innerHTML = `<button class="btn" style="background:#dc2626;" onclick="cancelMyOrder('${lastId}')">إلغاء الطلب</button>`;
+            cancelArea.innerHTML = `<button type="button" class="btn btn-danger" onclick="cancelPending('${lastKey}')">إلغاء الطلب</button>`;
         } else if(myOrder.status !== "Cancelled" && myOrder.status !== "Delivered") {
-            cancelArea.innerHTML = `<p style="font-size:0.9rem; color:#d97706;">لإلغاء الطلب بعد بدء التنفيذ تواصل معنا: <strong>0109950</strong></p>`;
+            cancelArea.innerHTML = `<p style="font-size:0.9rem; color:#d97706;">لإلغاء الطلب بعد بدء التجهيز تواصل على: <strong>0109950</strong></p>`;
         } else {
-            cancelArea.innerHTML = '';
+            cancelArea.innerHTML = "";
         }
     });
 
-    window.cancelMyOrder = (id) => update(ref(db, `orders/${id}`), { status: "Cancelled" });
+    window.cancelPending = (key) => update(ref(db, `orders/${key}`), { status: "Cancelled" });
 
     function renderFloatingEmojis() {
-        const layer = document.getElementById('emoji-bg');
-        if(!settings.emojiBg) { layer.classList.remove('active'); layer.innerHTML = ''; return; }
-        layer.classList.add('active');
-        const ch = settings.emojiChar || '🥐';
-        layer.innerHTML = Array.from({ length: 14 }, (_, i) => {
-            const left = (i * 7 + 3) % 96;
-            const dur = 8 + (i % 6) * 2;
-            const delay = -(i * 1.4);
-            return `<span class="bg-emoji" style="left:${left}%; animation-duration:${dur}s; animation-delay:${delay}s;">${ch}</span>`;
-        }).join('');
+        const layer = document.getElementById("emoji-bg");
+        if(!settings.emojiBg) { layer.classList.remove("active"); layer.innerHTML = ""; return; }
+        layer.classList.add("active");
+        const ch = settings.emojiChar || "🥐";
+        layer.innerHTML = Array.from({ length: 14 }, (_, i) =>
+            `<span class="bg-emoji" style="left:${(i*7+3)%96}%; animation-duration:${8+(i%6)*2}s; animation-delay:${-(i*1.4)}s;">${ch}</span>`
+        ).join("");
     }
 
     function applyUI() {
         const isEn = settings.lang === "en";
         document.documentElement.lang = isEn ? "en" : "ar";
         document.documentElement.dir = isEn ? "ltr" : "rtl";
-        document.getElementById('store-name').innerText = settings.name || '';
-        document.getElementById('store-grade').innerText = settings.grade || '';
-        document.documentElement.style.setProperty('--primary', settings.theme || '#ea580c');
-        if(settings.bgColor && !settings.dark) document.documentElement.style.setProperty('--bg', settings.bgColor);
-        document.body.classList.toggle('dark', !!settings.dark);
-        document.getElementById('lbl-items').innerText = isEn ? "items" : "أصناف";
-        document.getElementById('lbl-total').innerText = isEn ? "Total" : "الإجمالي";
-        document.getElementById('lbl-curr').innerText = isEn ? "EGP" : "ج.م";
-        document.getElementById('btn-checkout').innerText = isEn ? "Checkout" : "إتمام الطلب";
+        document.getElementById("store-name").innerText = settings.name || "";
+        document.getElementById("store-grade").innerText = settings.grade || "";
+        document.documentElement.style.setProperty("--primary", settings.theme || "#ea580c");
+        if(settings.bgColor && !settings.dark) document.documentElement.style.setProperty("--bg", settings.bgColor);
+        document.body.classList.toggle("dark", !!settings.dark);
+        document.getElementById("lbl-items").innerText = isEn ? "items" : "أصناف";
+        document.getElementById("lbl-total").innerText = isEn ? "Total" : "الإجمالي";
+        document.getElementById("lbl-curr").innerText = isEn ? "EGP" : "ج.م";
+        document.getElementById("btn-checkout").innerText = isEn ? "Checkout" : "إتمام الطلب";
         renderFloatingEmojis();
     }
 
+    function renderCategories() {
+        const cats = ["all", ...new Set(products.map(p => p.category || "general"))];
+        document.getElementById("cat-bar").innerHTML = cats.map(c => `
+            <button type="button" class="cat-chip ${activeCategory === c ? "active" : ""}" onclick="setCat('${c.replace(/'/g, "\\'")}')">
+                ${c === "all" ? (settings.lang === "en" ? "All" : "الكل") : c}
+            </button>
+        `).join("");
+    }
+
+    window.setCat = (c) => { activeCategory = c; renderCategories(); renderProducts(); };
+
     function renderProducts() {
         const isEn = settings.lang === "en";
-        document.getElementById('products-grid').innerHTML = products.map((p, idx) => {
-            const pName = isEn ? (p.nameEn || p.nameAr) : (p.nameAr || p.nameEn);
+        const list = activeCategory === "all" ? products : products.filter(p => (p.category || "general") === activeCategory);
+        const grid = document.getElementById("products-grid");
+        if(!list.length) {
+            grid.innerHTML = `<p style="opacity:0.7;">أضف منتجاتك من شاشة الكاشير.</p>`;
+            return;
+        }
+        grid.innerHTML = list.map((p) => {
+            const globalIdx = products.indexOf(p);
+            const title = autoTranslate(p.name || p.nameAr || "", isEn ? "en" : "ar");
             const addonsHtml = (p.addons || []).map(a =>
-                `<label><input type="checkbox" class="addon-${idx}" data-name="${a.name}" data-price="${a.price}"> ${a.name} (+${a.price})</label>`
-            ).join('');
-            const imgHtml = p.img && p.img.startsWith('http')
-                ? `<img src="${p.img}" class="prod-img" alt="${pName}">`
-                : `<div class="prod-img">${p.img || '🥐'}</div>`;
+                `<label><input type="checkbox" class="addon-${globalIdx}" data-name="${a.name}" data-price="${a.price}"> ${a.name} (+${a.price})</label>`
+            ).join("");
+            const imgHtml = p.img && (p.img.startsWith("http") || p.img.startsWith("data:image"))
+                ? `<img src="${p.img}" class="prod-img" alt="${title}">`
+                : `<div class="prod-img">${p.img || "🥐"}</div>`;
             return `
                 <div class="card">
                     ${imgHtml}
-                    <h3>${pName}</h3>
-                    <div class="price">${p.price} ${isEn ? 'EGP' : 'ج.م'}</div>
+                    <h3>${title}</h3>
+                    <div class="price">${p.price} ${isEn ? "EGP" : "ج.م"}</div>
                     <div class="addons">${addonsHtml}</div>
-                    <button class="btn" style="width:100%;" onclick="addToCart(${idx})">${isEn ? 'Add +' : 'إضافة +'}</button>
+                    <button type="button" class="btn" style="width:100%;" onclick="addToCart(${globalIdx})">${isEn ? "Add +" : "إضافة +"}</button>
                 </div>
             `;
-        }).join('');
+        }).join("");
     }
 
     window.addToCart = (idx) => {
         const p = products[idx];
+        if(!p) return;
         const checked = document.querySelectorAll(`.addon-${idx}:checked`);
         let chosen = [];
         let extra = 0;
-        checked.forEach(cb => { chosen.push(cb.dataset.name); extra += Number(cb.dataset.price); cb.checked = false; });
-        cart.push({ name: p.nameAr || p.nameEn, price: Number(p.price) + extra, cost: Number(p.cost || 0), addons: chosen });
+        checked.forEach(cb => { chosen.push(cb.dataset.name); extra += Number(cb.dataset.price || 0); cb.checked = false; });
+        cart.push({ name: p.name || p.nameAr, price: Number(p.price || 0) + extra, cost: Number(p.cost || 0), addons: chosen });
         updateCart();
     };
 
     function updateCart() {
         const total = cart.reduce((s, i) => s + i.price, 0);
-        document.getElementById('cart-count').innerText = cart.length;
-        document.getElementById('cart-total').innerText = total;
-        document.getElementById('pay-amount').innerText = total;
+        document.getElementById("cart-count").innerText = cart.length;
+        document.getElementById("cart-total").innerText = total;
+        document.getElementById("pay-amount").innerText = total;
     }
 
     window.openCheckout = () => {
-        if(!cart.length) return alert('السلة فارغة');
-        document.getElementById('cart-items-list').innerHTML = cart.map(i =>
+        if(!cart.length) return alert("السلة فارغة");
+        document.getElementById("cart-items-list").innerHTML = cart.map(i =>
             `<div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>${i.name} ${i.addons.length ? '('+i.addons.join(', ')+')' : ''}</span><strong>${i.price} ج.م</strong></div>`
-        ).join('');
-        document.getElementById('checkout-modal').style.display = 'flex';
+        ).join("");
+        document.getElementById("checkout-modal").style.display = "flex";
     };
 
     window.selectPay = (m, btn) => {
         selectedPay = m;
-        document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('digital-pay-info').style.display = m === 'كاش' ? 'none' : 'block';
+        document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("digital-pay-info").style.display = m === "كاش" ? "none" : "block";
     };
 
     window.openPaymentApp = () => {
-        const phone = '01509950128';
-        if(selectedPay === 'انستا باي') window.open(`https://ipn.eg/S/${phone}/instapay`, '_blank');
-        else window.open(`tel:*9*7*${phone}#`, '_blank');
+        const phone = "01509950128";
+        if(selectedPay === "انستا باي") window.open(`https://ipn.eg/S/${phone}/instapay`, "_blank");
+        else window.open(`tel:*9*7*${phone}#`, "_blank");
     };
 
     window.submitOrder = async () => {
-        if(isSubmittingOrder) return;
-        const name = document.getElementById('cust-name').value.trim();
-        const phone = document.getElementById('cust-phone').value.trim();
-        if(!name || !phone) return alert('أدخل الاسم ورقم الموبايل');
+        if(isSubmitting) return;
+        const name = val("cust-name");
+        const phone = val("cust-phone");
+        if(!name || !phone) return alert("أدخل الاسم ورقم الموبايل");
 
-        isSubmittingOrder = true;
+        isSubmitting = true;
         try {
-            const counterSnap = await get(ref(db, 'orderCounter'));
-            const nextNum = (counterSnap.exists() ? Number(counterSnap.val()) : 0) + 1;
-            await set(ref(db, 'orderCounter'), nextNum);
+            const snap = await get(ref(db, "orderCounter")).catch(() => null);
+            const localCnt = Number(localStorage.getItem("local_order_counter") || "0");
+            const nextNum = Math.max(snap && snap.exists() ? Number(snap.val()) : 0, localCnt) + 1;
+            localStorage.setItem("local_order_counter", String(nextNum));
+            set(ref(db, "orderCounter"), nextNum).catch(() => {});
 
             const total = cart.reduce((s, i) => s + i.price, 0);
             const totalCost = cart.reduce((s, i) => s + i.cost, 0);
-            const newRef = push(ref(db, 'orders'));
-            await set(newRef, {
+            const newRef = push(ref(db, "orders"));
+            const payload = {
                 orderNum: nextNum,
                 source: "Online",
                 customerName: name,
                 customerPhone: phone,
-                customerEmail: document.getElementById('cust-email').value.trim(),
-                notes: document.getElementById('cust-notes').value.trim(),
+                customerEmail: val("cust-email"),
+                notes: val("cust-notes"),
                 items: cart,
                 total,
                 totalCost,
                 paymentMethod: selectedPay,
-                paymentRef: document.getElementById('pay-ref').value.trim(),
+                paymentRef: val("pay-ref"),
                 status: "Pending",
                 sentToChef: false,
                 chefNote: "",
                 createdAt: Date.now()
-            });
+            };
 
-            localStorage.setItem('my_order_firebase_id', newRef.key);
+            localStorage.setItem("my_last_order_key", newRef.key);
+            localStorage.setItem("my_last_order_data", JSON.stringify(payload));
+            await set(newRef, payload).catch(() => {});
+
             cart = [];
             updateCart();
-            closeModal('checkout-modal');
+            closeModal("checkout-modal");
             alert(`تم إرسال طلبك رقم #${nextNum}`);
         } finally {
-            isSubmittingOrder = false;
+            isSubmitting = false;
         }
     };
 
-    window.toggleDark = () => { settings.dark = !settings.dark; set(ref(db, 'settings'), settings); };
-    window.toggleLang = () => { settings.lang = settings.lang === 'ar' ? 'en' : 'ar'; set(ref(db, 'settings'), settings); };
-    window.openAuthModal = () => { document.getElementById('auth-modal').style.display = 'flex'; };
+    window.toggleDark = () => { settings.dark = !settings.dark; cacheAll(); applyUI(); set(ref(db, "settings"), settings).catch(() => {}); };
+    window.toggleLang = () => { settings.lang = settings.lang === "ar" ? "en" : "ar"; cacheAll(); applyUI(); renderCategories(); renderProducts(); set(ref(db, "settings"), settings).catch(() => {}); };
+    window.openAuthModal = () => { document.getElementById("auth-modal").style.display = "flex"; };
     window.openSecret = () => {
-        document.getElementById('secret-modal').style.display = 'flex';
-        document.getElementById('hub-links').style.display = 'none';
-        document.getElementById('screen-pin-box').style.display = 'none';
-        document.getElementById('secret-pass').value = '';
+        document.getElementById("secret-modal").style.display = "flex";
+        document.getElementById("hub-links").style.display = "none";
+        document.getElementById("screen-pin-box").style.display = "none";
+        document.getElementById("secret-pass").value = "";
     };
     window.unlockHub = () => {
-        if(document.getElementById('secret-pass').value === '989897') document.getElementById('hub-links').style.display = 'grid';
-        else alert('كود غير صحيح');
+        if(val("secret-pass") === "989897") document.getElementById("hub-links").style.display = "grid";
+        else alert("كود غير صحيح");
     };
     window.requestScreen = (url, pin, label) => {
         pendingTarget = { url, pin };
-        document.getElementById('screen-pin-box').style.display = 'block';
-        document.getElementById('pin-prompt').innerText = `أدخل كود شاشة ${label}:`;
-        document.getElementById('screen-pin-input').value = '';
+        document.getElementById("screen-pin-box").style.display = "block";
+        document.getElementById("pin-prompt").innerText = `أدخل كود شاشة ${label}:`;
+        document.getElementById("screen-pin-input").value = "";
     };
     window.verifyScreenPin = () => {
         if(!pendingTarget) return;
-        if(document.getElementById('screen-pin-input').value === pendingTarget.pin) {
-            sessionStorage.setItem('authorized_' + pendingTarget.url, 'true');
+        if(val("screen-pin-input") === pendingTarget.pin) {
+            sessionStorage.setItem("authorized_" + pendingTarget.url, "true");
             window.location.href = pendingTarget.url;
-        } else alert('كود الشاشة غير صحيح');
+        } else alert("كود الشاشة غير صحيح");
     };
-    window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+    window.closeModal = (id) => { document.getElementById(id).style.display = "none"; };
+
+    applyUI();
+    renderCategories();
+    renderProducts();
 </script>
 </body>
 </html>

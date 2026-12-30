@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Display | شاشة العميل</title>
+    <title>Customer Display</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -44,9 +44,7 @@
             max-width: 700px;
             width: 100%;
             box-shadow: 0 24px 60px rgba(0,0,0,0.45);
-            animation: softAppear 0.35s ease;
         }
-        @keyframes softAppear { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
         .soft-icon { font-size: 2.6rem; display: inline-block; animation: gentleFloat 2s ease-in-out infinite; }
         @keyframes gentleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
         .total { font-size: 3.1rem; font-weight: 900; color: var(--accent); margin: 14px 0; }
@@ -66,7 +64,7 @@
 <div id="lock-screen">
     <h2>دخول شاشة العميل</h2>
     <input type="password" id="pin" placeholder="أدخل كود الدخول" style="text-align:center;">
-    <button onclick="unlock()">دخول</button>
+    <button type="button" onclick="unlock()">دخول</button>
 </div>
 
 <div class="display-card" id="content">
@@ -92,36 +90,36 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    if(sessionStorage.getItem('authorized_cashd.html') === 'true') document.getElementById('lock-screen').style.display = 'none';
+    if(sessionStorage.getItem("authorized_cashd.html") === "true") document.getElementById("lock-screen").style.display = "none";
     window.unlock = () => {
-        if(document.getElementById('pin').value === '2222') {
-            sessionStorage.setItem('authorized_cashd.html', 'true');
-            document.getElementById('lock-screen').style.display = 'none';
-        } else alert('كود غير صحيح');
+        if(document.getElementById("pin").value.trim() === "2222") {
+            sessionStorage.setItem("authorized_cashd.html", "true");
+            document.getElementById("lock-screen").style.display = "none";
+        } else alert("كود غير صحيح");
     };
 
     let orders = {};
     let activeNum = null;
     let settings = { theme: "#ea580c", emojiBg: true, emojiChar: "🥐" };
 
-    onValue(ref(db, 'settings'), (s) => {
+    onValue(ref(db, "settings"), (s) => {
         if(s.exists()) settings = { ...settings, ...s.val() };
-        document.documentElement.style.setProperty('--primary', settings.theme || '#ea580c');
-        const layer = document.getElementById('emoji-bg');
+        document.documentElement.style.setProperty("--primary", settings.theme || "#ea580c");
+        const layer = document.getElementById("emoji-bg");
         if(settings.emojiBg) {
-            layer.classList.add('active');
-            const ch = settings.emojiChar || '🥐';
+            layer.classList.add("active");
+            const ch = settings.emojiChar || "🥐";
             layer.innerHTML = Array.from({ length: 12 }, (_, i) =>
                 `<span class="bg-emoji" style="left:${(i*8+4)%95}%; animation-duration:${9+(i%5)*2}s; animation-delay:${-(i*1.5)}s;">${ch}</span>`
-            ).join('');
+            ).join("");
         } else {
-            layer.classList.remove('active');
-            layer.innerHTML = '';
+            layer.classList.remove("active");
+            layer.innerHTML = "";
         }
     });
 
-    onValue(ref(db, 'orders'), (s) => { orders = s.exists() ? s.val() : {}; draw(); });
-    onValue(ref(db, 'activeDisplayOrder'), (s) => { activeNum = s.exists() ? Number(s.val()) : null; draw(); });
+    onValue(ref(db, "orders"), (s) => { orders = s.exists() ? s.val() : {}; draw(); });
+    onValue(ref(db, "activeDisplayOrder"), (s) => { activeNum = s.exists() ? Number(s.val()) : null; draw(); });
 
     function draw() {
         const list = Object.values(orders);
@@ -129,7 +127,7 @@
         if(!target) return;
         const pctMap = { "Pending": 15, "Started Preparing": 45, "Almost Done": 80, "Done": 100, "Delivered": 100, "Cancelled": 0 };
         const pct = pctMap[target.status] ?? 10;
-        document.getElementById('content').innerHTML = `
+        document.getElementById("content").innerHTML = `
             <div class="soft-icon">🥐</div>
             <h1 style="color:var(--primary); font-size:2.4rem;">طلب #${target.orderNum}</h1>
             <h2 style="margin-top:4px;">${target.customerName}</h2>
@@ -139,7 +137,7 @@
             <div class="total">${target.total} ج.م</div>
             <span class="status-pill">${target.status}</span>
             <div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>
-            ${target.chefNote ? `<p style="color:#34d399; font-weight:800; font-size:1.05rem;">${target.chefNote}</p>` : ''}
+            ${target.chefNote ? `<p style="color:#34d399; font-weight:800; font-size:1.05rem;">${target.chefNote}</p>` : ""}
         `;
     }
 </script>
