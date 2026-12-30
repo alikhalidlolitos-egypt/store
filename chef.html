@@ -6,55 +6,111 @@
     <title>Chef KDS</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
-        :root { --bg: #120d0a; --card: #1f1612; --text: #fafaf9; --primary: #ea580c; --border: #3b281e; }
+        :root { --bg: #120d0a; --card: #1f1612; --text: #fafaf9; --primary: #ea580c; --amber: #eab308; --success: #16a34a; --danger: #ef4444; --blue: #3b82f6; --border: #3b281e; }
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); padding: 20px; min-height: 100vh; overflow-x: hidden; position: relative; }
-        #emoji-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; display: none; }
-        #emoji-bg.active { display: block; }
-        .bg-emoji { position: absolute; font-size: 2rem; opacity: 0.12; animation: driftUp linear infinite; }
-        @keyframes driftUp {
-            0% { transform: translateY(105vh) rotate(0deg); }
-            100% { transform: translateY(-12vh) rotate(360deg); }
-        }
-        .app-layer { position: relative; z-index: 1; }
-        header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 18px; }
-        .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-        .tab { padding: 8px 16px; border: none; border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer; font-weight: 700; }
-        .tab.active { background: var(--primary); color: #fff; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-        .ticket { background: var(--card); border-top: 5px solid var(--primary); border-radius: 16px; padding: 18px; transition: transform 0.2s; }
-        .ticket:hover { transform: translateY(-3px); }
-        .btn { width: 100%; padding: 8px; border: none; border-radius: 8px; color: #fff; font-weight: 700; cursor: pointer; margin-top: 6px; }
-        input { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
-        .center-empty { min-height: 55vh; display: flex; justify-content: center; align-items: center; text-align: center; font-size: 1.35rem; opacity: 0.8; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+        .filters-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; background: var(--card); border: 1px solid var(--border); padding: 14px; border-radius: 14px; }
+        .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .filter-label { font-size: 0.85rem; font-weight: 800; opacity: 0.8; margin-left: 4px; }
+        .chip { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-weight: 800; font-size: 0.84rem; }
+        .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+        .kds-card { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+        .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .tag { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 0.76rem; font-weight: 800; }
+        .tag-ok { background: rgba(22,163,74,0.2); color: #4ade80; }
+        .tag-warn { background: rgba(239,68,68,0.22); color: #fca5a5; }
+        .tag-amber { background: rgba(234,179,8,0.2); color: #fde047; }
+        .tag-src-online { background: rgba(59,130,246,0.2); color: #93c5fd; }
+        .tag-src-cashier { background: rgba(234,88,12,0.2); color: #fdba74; }
+        .note-box { background: rgba(234,179,8,0.1); border: 1px solid rgba(234,179,8,0.35); color: #fef08a; padding: 8px 10px; border-radius: 10px; font-size: 0.84rem; margin-top: 8px; }
+        .btn { width: 100%; padding: 9px; border: none; border-radius: 10px; font-weight: 900; cursor: pointer; font-size: 0.92rem; }
+        .btn-amber { background: var(--amber); color: #111; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-blue { background: var(--blue); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 3000; justify-content: center; align-items: center; padding: 16px; }
+        .modal-box { background: var(--card); border: 1px solid var(--border); width: 100%; max-width: 440px; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+        select, textarea, input[type="text"], input[type="password"] { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: 'Cairo', sans-serif; }
         #lock-screen { position: fixed; inset: 0; background: #120d0a; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; gap: 10px; padding: 20px; }
+        .back-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); font-weight: 800; cursor: pointer; }
+        .quick-nav { position: fixed; bottom: 18px; left: 18px; z-index: 9999; }
+        .quick-toggle { width: 48px; height: 48px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 1.3rem; font-weight: 900; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+        .quick-menu { display: none; position: absolute; bottom: 58px; left: 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 8px; min-width: 175px; }
+        .quick-menu.open { display: flex; flex-direction: column; gap: 6px; }
+        .quick-menu a { color: var(--text); text-decoration: none; padding: 8px 10px; border-radius: 8px; font-weight: 800; font-size: 0.9rem; background: rgba(255,255,255,0.04); }
     </style>
 </head>
 <body>
 
-<div id="emoji-bg"></div>
-
 <div id="lock-screen">
     <h2>دخول الشيف</h2>
-    <input type="password" id="pin" placeholder="أدخل كود الدخول" style="text-align:center;">
-    <input type="text" id="chef-name-input" placeholder="اسم الشيف (اختياري لو الكود مسجل)">
-    <button type="button" class="tab active" onclick="unlockChef()">بدء العمل</button>
+    <input type="password" id="pin" placeholder="أدخل كود الدخول" style="max-width:240px; text-align:center;">
+    <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-success" style="padding:10px 18px; border-radius:10px; border:none; font-weight:900; cursor:pointer;" onclick="unlock()">دخول</button>
+        <button type="button" class="back-btn" onclick="history.back()">رجوع</button>
+    </div>
 </div>
 
-<div class="app-layer">
-    <header>
-        <div>
-            <h1>شاشة الشيف</h1>
-            <span id="chef-badge" style="color:#fbbf24; font-weight:700;"></span>
-        </div>
-        <div class="tabs">
-            <button type="button" class="tab active" onclick="switchView('active', this)">الطلبات الحالية</button>
-            <button type="button" class="tab" onclick="switchView('completed', this)">تم تحضيرها</button>
-            <button type="button" class="tab" onclick="switchView('cancelled', this)">الملغية</button>
-        </div>
-    </header>
+<div class="top">
+    <h1 style="color:var(--primary);">شاشة الشيف (Chef KDS)</h1>
+    <span id="chef-count" style="font-weight:800;">0 طلب</span>
+</div>
 
-    <div id="view-container"></div>
+<div class="filters-wrap">
+    <div class="filter-row" id="status-filters">
+        <span class="filter-label">الحالة:</span>
+        <button type="button" class="chip active" onclick="setStatusFilter('active', this)">قيد التحضير</button>
+        <button type="button" class="chip" onclick="setStatusFilter('Almost Done', this)">قرب يخلص</button>
+        <button type="button" class="chip" onclick="setStatusFilter('Done', this)">جاهز (Done)</button>
+        <button type="button" class="chip" onclick="setStatusFilter('Delivered', this)">تم التسليم</button>
+        <button type="button" class="chip" onclick="setStatusFilter('Not Arrived', this)">لم يصل التحويل</button>
+        <button type="button" class="chip" onclick="setStatusFilter('Cancelled', this)">ملغي</button>
+        <button type="button" class="chip" onclick="setStatusFilter('all', this)">الكل</button>
+    </div>
+    <div class="filter-row" id="source-filters">
+        <span class="filter-label">المصدر:</span>
+        <button type="button" class="chip active" onclick="setSourceFilter('all', this)">الكل</button>
+        <button type="button" class="chip" onclick="setSourceFilter('Store', this)">أونلاين (المتجر)</button>
+        <button type="button" class="chip" onclick="setSourceFilter('Cashier', this)">كاشير</button>
+    </div>
+</div>
+
+<div class="grid" id="chef-grid"></div>
+
+<!-- نافذة تعديل الطلب وإرسال رسالة -->
+<div class="modal" id="edit-modal">
+    <div class="modal-box">
+        <h3 id="edit-title">تعديل الطلب</h3>
+        <label>الحالة:</label>
+        <select id="edit-status">
+            <option value="Started Preparing">Started Preparing (قيد التحضير)</option>
+            <option value="Almost Done">Almost Done (قرب يخلص)</option>
+            <option value="Done">Done (جاهز / رفع للسيرفس)</option>
+            <option value="Delivered">Delivered (تم التسليم)</option>
+            <option value="Cancelled">Cancelled (ملغي)</option>
+        </select>
+        <label>ملاحظة / رسالة على الطلب:</label>
+        <textarea id="edit-note" rows="3" placeholder="اكتب رسالة للشيف أو السيرفس أو الكاشير..."></textarea>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+            <button type="button" class="btn btn-success" onclick="saveEditOrder()">حفظ التعديل</button>
+            <button type="button" class="btn btn-outline" onclick="closeEditModal()">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<div class="quick-nav">
+    <div class="quick-menu" id="qmenu">
+        <a href="index.html">Store (index.html)</a>
+        <a href="cashier.html">Cashier (cashier.html)</a>
+        <a href="cashd.html">Display (cashd.html)</a>
+        <a href="chef.html">Chef (chef.html)</a>
+        <a href="service.html">Service (service.html)</a>
+    </div>
+    <button type="button" class="quick-toggle" onclick="document.getElementById('qmenu').classList.toggle('open')">☰</button>
 </div>
 
 <script type="module">
@@ -74,99 +130,140 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let staffUsers = [];
-    let chefName = sessionStorage.getItem("chef_name") || "";
-    if(sessionStorage.getItem("authorized_chef.html") === "true" && chefName) {
+    if (sessionStorage.getItem("authorized_chef.html") === "true") {
         document.getElementById("lock-screen").style.display = "none";
-        document.getElementById("chef-badge").innerText = `الشيف: ${chefName}`;
     }
-
-    onValue(ref(db, "staffUsers"), (s) => {
-        if(s.exists()) staffUsers = Array.isArray(s.val()) ? s.val().filter(Boolean) : Object.values(s.val());
-    });
-
-    onValue(ref(db, "settings"), (s) => {
-        if(!s.exists()) return;
-        const cfg = s.val();
-        document.documentElement.style.setProperty("--primary", cfg.theme || "#ea580c");
-        const layer = document.getElementById("emoji-bg");
-        if(cfg.emojiBg) {
-            layer.classList.add("active");
-            const ch = cfg.emojiChar || "🥐";
-            layer.innerHTML = Array.from({ length: 12 }, (_, i) =>
-                `<span class="bg-emoji" style="left:${(i*8+4)%95}%; animation-duration:${9+(i%5)*2}s; animation-delay:${-(i*1.5)}s;">${ch}</span>`
-            ).join("");
+    window.unlock = () => {
+        if (document.getElementById("pin").value.trim() === "3333") {
+            sessionStorage.setItem("authorized_chef.html", "true");
+            document.getElementById("lock-screen").style.display = "none";
         } else {
-            layer.classList.remove("active");
-            layer.innerHTML = "";
+            alert("كود غير صحيح");
         }
+    };
+
+    let ordersMap = {};
+    let statusFilter = "active";
+    let sourceFilter = "all";
+    let editingKey = null;
+
+    window.setStatusFilter = (val, btn) => {
+        statusFilter = val;
+        document.querySelectorAll("#status-filters .chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        renderOrders();
+    };
+
+    window.setSourceFilter = (val, btn) => {
+        sourceFilter = val;
+        document.querySelectorAll("#source-filters .chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        renderOrders();
+    };
+
+    onValue(ref(db, "orders"), (snap) => {
+        ordersMap = snap.exists() ? snap.val() : {};
+        renderOrders();
     });
 
-    window.unlockChef = () => {
-        const pin = document.getElementById("pin").value.trim();
-        const typedName = document.getElementById("chef-name-input").value.trim();
-        const matched = staffUsers.find(u => String(u.pin) === pin);
-        if(!matched && pin !== "3333") return alert("كود غير صحيح");
-        const finalName = matched ? matched.name : (typedName || "Chef");
-        chefName = finalName;
-        sessionStorage.setItem("authorized_chef.html", "true");
-        sessionStorage.setItem("chef_name", finalName);
-        document.getElementById("chef-badge").innerText = `الشيف: ${finalName}`;
-        document.getElementById("lock-screen").style.display = "none";
-    };
+    function renderOrders() {
+        const list = Object.entries(ordersMap)
+            .filter(([, o]) => {
+                if (!o) return false;
+                if (sourceFilter !== "all" && (o.source || "Cashier") !== sourceFilter) return false;
+                if (statusFilter === "all") return true;
+                if (statusFilter === "active") {
+                    return o.sentToChef !== false && o.status !== "Cancelled" && o.status !== "Done" && o.status !== "Delivered" && o.status !== "لم يصل التحويل";
+                }
+                if (statusFilter === "Not Arrived") {
+                    return o.paymentStatus === "Not Arrived" || o.status === "لم يصل التحويل";
+                }
+                return o.status === statusFilter;
+            })
+            .sort((a, b) => (b[1].orderNum || 0) - (a[1].orderNum || 0));
 
-    let orders = {};
-    let currentView = "active";
-    onValue(ref(db, "orders"), (s) => { orders = s.exists() ? s.val() : {}; renderView(); });
-
-    window.switchView = (v, btn) => {
-        currentView = v;
-        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-        btn.classList.add("active");
-        renderView();
-    };
-
-    function renderView() {
-        const seenNums = new Set();
-        const entries = Object.entries(orders).filter(([_, o]) => {
-            if(seenNums.has(o.orderNum)) return false;
-            seenNums.add(o.orderNum);
-            if(currentView === "active") return o.status === "Started Preparing" || o.status === "Almost Done";
-            if(currentView === "completed") return o.status === "Done" || o.status === "Delivered";
-            if(currentView === "cancelled") return o.status === "Cancelled";
-            return false;
-        });
-
-        const container = document.getElementById("view-container");
-        if(!entries.length) {
-            container.innerHTML = `<div class="center-empty">لا توجد طلبات في هذا القسم حالياً</div>`;
+        document.getElementById("chef-count").innerText = `${list.length} طلب`;
+        const grid = document.getElementById("chef-grid");
+        if (!list.length) {
+            grid.innerHTML = `<p style="opacity:0.7;">لا توجد طلبات مطابقة للفلتر المختار.</p>`;
             return;
         }
 
-        container.innerHTML = `<div class="grid">` + entries.map(([key, o]) => `
-            <div class="ticket">
-                <h2>#${o.orderNum} — ${o.customerName}</h2>
-                <p style="opacity:0.8;">الحالة: ${o.status} | المصدر: ${o.source} | الشيف: ${o.preparedBy || "-"}</p>
-                <ul style="list-style:none; margin:10px 0; font-size:1.05rem;">
-                    ${(o.items||[]).map(i => `<li>• ${i.name} ${i.addons?.length ? '['+i.addons.join(', ')+']' : ''}</li>`).join("")}
-                </ul>
-                ${o.notes ? `<p style="color:#fbbf24; margin-bottom:8px;">ملاحظة العميل: ${o.notes}</p>` : ""}
-                <input type="text" id="note-${key}" value="${o.chefNote || ""}" placeholder="رسالة / ملاحظة للعميل..." style="width:100%;">
-                <button type="button" class="btn" style="background:#6366f1;" onclick="saveChefNote('${key}')">إرسال ملاحظة للعميل</button>
-                ${currentView === "active" ? `
-                    <button type="button" class="btn" style="background:#3b82f6;" onclick="setChefStatus('${key}', 'Started Preparing')">Started Preparing</button>
-                    <button type="button" class="btn" style="background:#f59e0b;" onclick="setChefStatus('${key}', 'Almost Done')">Almost Done</button>
-                    <button type="button" class="btn" style="background:#16a34a;" onclick="setChefStatus('${key}', 'Done')">Done</button>
-                ` : ""}
-            </div>
-        `).join("") + `</div>`;
+        grid.innerHTML = list.map(([key, o]) => {
+            const isOnline = o.source === "Store";
+            const srcBadge = isOnline
+                ? `<span class="tag tag-src-online">أونلاين (Store)</span>`
+                : `<span class="tag tag-src-cashier">كاشير (Cashier)</span>`;
+            const payBadge = o.paymentStatus === "Paid"
+                ? `<span class="tag tag-ok">مدفوع (${o.paymentMethod || ""})</span>`
+                : o.paymentStatus === "Not Arrived"
+                    ? `<span class="tag tag-warn">لم يصل التحويل (${o.paymentMethod || ""})</span>`
+                    : `<span class="tag tag-amber">بانتظار التحقق (${o.paymentMethod || ""})</span>`;
+            const noteHtml = o.note
+                ? `<div class="note-box">💬 ${o.note}</div>`
+                : "";
+            return `
+                <div class="kds-card">
+                    <div>
+                        <h3>#${o.orderNum} — ${o.customerName || "عميل"}</h3>
+                        <div class="badges">
+                            ${srcBadge}
+                            ${payBadge}
+                            <span class="tag tag-amber">${o.status || "Started Preparing"}</span>
+                        </div>
+                        <div style="margin-top:10px;">
+                            ${(o.items || []).map(it => {
+                                const add = it.addons && it.addons.length ? ` + ${it.addons.join(" + ")}` : "";
+                                return `<div style="padding:4px 0; border-bottom:1px solid var(--border); font-weight:700;">• ${it.name}${add}</div>`;
+                            }).join("")}
+                        </div>
+                        ${noteHtml}
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <div class="actions-grid">
+                            <button type="button" class="btn btn-amber" onclick="setChefStatus('${key}', 'Almost Done')">Almost Done</button>
+                            <button type="button" class="btn btn-success" onclick="setChefStatus('${key}', 'Done')">Done</button>
+                        </div>
+                        <button type="button" class="btn btn-blue" onclick="openEditModal('${key}')">تعديل / رسالة</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
     }
 
-    window.setChefStatus = (key, st) => update(ref(db, `orders/${key}`), { status: st, preparedBy: chefName || "Chef" });
-    window.saveChefNote = (key) => {
-        const val = document.getElementById(`note-${key}`).value.trim();
-        update(ref(db, `orders/${key}`), { chefNote: val, preparedBy: chefName || "Chef" });
-        alert("تم تحديث الملاحظة");
+    window.setChefStatus = (key, status) => {
+        update(ref(db, `orders/${key}`), {
+            status,
+            sentToService: status === "Done" || status === "Almost Done"
+        });
+    };
+
+    window.openEditModal = (key) => {
+        const o = ordersMap[key];
+        if (!o) return;
+        editingKey = key;
+        document.getElementById("edit-title").innerText = `تعديل طلب #${o.orderNum} — ${o.customerName || "عميل"}`;
+        document.getElementById("edit-status").value = o.status || "Started Preparing";
+        document.getElementById("edit-note").value = o.note || "";
+        document.getElementById("edit-modal").style.display = "flex";
+    };
+
+    window.closeEditModal = () => {
+        editingKey = null;
+        document.getElementById("edit-modal").style.display = "none";
+    };
+
+    window.saveEditOrder = async () => {
+        if (!editingKey) return;
+        const status = document.getElementById("edit-status").value;
+        const note = document.getElementById("edit-note").value.trim();
+        await update(ref(db, `orders/${editingKey}`), {
+            status,
+            note,
+            sentToService: status === "Done" || status === "Almost Done",
+            sentToChef: status !== "Cancelled" && status !== "Delivered"
+        });
+        closeEditModal();
     };
 </script>
 </body>

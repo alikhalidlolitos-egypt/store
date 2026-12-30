@@ -15,12 +15,15 @@
             --border: #fed7aa;
             --success: #16a34a;
             --danger: #dc2626;
+            --amber: #d97706;
         }
-        body.dark {
-            --bg: #120d0a;
-            --card: #1f1612;
-            --text: #fafaf9;
-            --border: #3b281e;
+        body.alt-design {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --primary: #0f766e;
+            --primary-hover: #115e59;
+            --border: #cbd5e1;
         }
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
         body { background: var(--bg); color: var(--text); min-height: 100vh; }
@@ -28,7 +31,7 @@
         header {
             background: var(--card);
             border-bottom: 2px solid var(--border);
-            padding: 14px 20px;
+            padding: 12px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -38,24 +41,29 @@
             top: 0;
             z-index: 100;
         }
-        .brand { font-size: 1.35rem; font-weight: 900; color: var(--primary); }
+        .brand-wrap { display: flex; align-items: center; gap: 10px; }
+        .brand-logo { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; display: none; border: 1px solid var(--border); }
+        .brand { font-size: 1.3rem; font-weight: 900; color: var(--primary); }
         .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
         .btn {
-            padding: 9px 14px;
+            padding: 8px 13px;
             border: none;
             border-radius: 10px;
             background: var(--primary);
             color: #fff;
             font-weight: 800;
             cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-block;
         }
         .btn:hover { background: var(--primary-hover); }
         .btn-success { background: var(--success); }
         .btn-danger { background: var(--danger); }
         .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
 
-        .container { max-width: 1150px; margin: 22px auto; padding: 0 16px; }
+        .container { max-width: 1150px; margin: 20px auto; padding: 0 16px; }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
         .card {
             background: var(--card);
@@ -76,12 +84,39 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.6rem;
+            font-size: 2.5rem;
         }
-        .price { font-size: 1.15rem; font-weight: 900; color: var(--primary); }
+        .price { font-size: 1.1rem; font-weight: 900; color: var(--primary); }
         .addons-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-        .addon-opt { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; cursor: pointer; }
+        .addon-opt { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; cursor: pointer; }
         .addon-opt input { width: auto; margin: 0; }
+
+        .transfer-alert-banner {
+            display: none;
+            background: #fef2f2;
+            border: 2px solid var(--danger);
+            color: #991b1b;
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+        }
+
+        #my-orders-box { display: none; margin-bottom: 18px; }
+        .my-order-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .badge-paid { background: rgba(22,163,74,0.14); color: var(--success); padding: 3px 10px; border-radius: 99px; font-weight: 800; font-size: 0.82rem; }
+        .badge-pending { background: rgba(217,119,6,0.16); color: var(--amber); padding: 3px 10px; border-radius: 99px; font-weight: 800; font-size: 0.82rem; }
+        .badge-failed { background: rgba(220,38,38,0.15); color: var(--danger); padding: 3px 10px; border-radius: 99px; font-weight: 800; font-size: 0.82rem; }
 
         .drawer-backdrop {
             display: none;
@@ -93,7 +128,7 @@
         }
         .drawer {
             width: 100%;
-            max-width: 420px;
+            max-width: 410px;
             height: 100%;
             background: var(--card);
             padding: 20px;
@@ -117,7 +152,7 @@
             background: var(--card);
             color: var(--text);
             width: 100%;
-            max-width: 460px;
+            max-width: 450px;
             border-radius: 16px;
             padding: 22px;
             max-height: 90vh;
@@ -132,18 +167,64 @@
             color: var(--text);
             margin: 6px 0;
         }
-        .error-inline { color: var(--danger); font-weight: 800; font-size: 0.9rem; margin-top: 4px; min-height: 20px; }
+        .error-inline { color: var(--danger); font-weight: 800; font-size: 0.9rem; min-height: 20px; }
         .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
         .method-btn { padding: 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer; }
         .method-btn.active { border-color: var(--primary); background: rgba(234,88,12,0.14); }
-        .qr-img { width: 200px; height: 200px; object-fit: contain; background: #fff; border-radius: 12px; padding: 8px; margin: 8px auto; display: block; border: 1px solid var(--border); }
+        .transfer-box { display: none; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; text-align: center; }
+        .proof-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; display: none; background: #fff; }
+
+        /* مربع صغير جداً ومخفي تماماً طوال الوقت حتى مع الـ hover */
+        .hidden-corner-box {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            z-index: 9999;
+        }
+        .hidden-corner-trigger {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: transparent;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .hidden-corner-trigger:hover,
+        .hidden-corner-trigger:focus {
+            opacity: 0;
+        }
+        .hidden-corner-menu {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 8px;
+            background: #1f1612;
+            border: 1px solid #3b281e;
+            border-radius: 14px;
+            padding: 8px;
+            min-width: 175px;
+            z-index: 9999;
+        }
+        .hidden-corner-menu.open { display: flex; flex-direction: column; gap: 6px; }
+        .hidden-corner-menu a { color: #fafaf9; text-decoration: none; padding: 8px 10px; border-radius: 8px; font-weight: 800; font-size: 0.9rem; background: rgba(255,255,255,0.06); }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="brand" id="store-brand">المتجر</div>
+    <div class="brand-wrap">
+        <img id="header-logo" class="brand-logo" alt="Logo">
+        <div class="brand" id="store-brand">المتجر</div>
+    </div>
     <div class="header-actions">
+        <label class="btn btn-outline" style="margin:0;">
+            لوجو
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadStoreLogo(event)">
+        </label>
+        <button type="button" class="btn btn-outline" onclick="flipDesign()">تغيير الديزاين</button>
         <span id="signed-user-badge" style="font-weight:800; color:var(--success);"></span>
         <button type="button" class="btn btn-outline" id="btn-open-auth" onclick="openAuthModal()">تسجيل الدخول</button>
         <button type="button" class="btn" onclick="openCartDrawer()">السلة (<span id="cart-badge">0</span>)</button>
@@ -151,10 +232,24 @@
 </header>
 
 <div class="container">
+    <div id="transfer-alert-banner" class="transfer-alert-banner">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+                <div style="font-size:1.1rem; font-weight:900;">🔔 لم يصل التحويل — هناك مشكلة في التحويل لم يصل أي مبلغ</div>
+                <div id="transfer-alert-details" style="font-size:0.92rem; margin-top:4px; font-weight:700;"></div>
+            </div>
+            <button type="button" class="btn btn-danger" onclick="dismissTransferAlert()">إخفاء التنبيه</button>
+        </div>
+    </div>
+
+    <div id="my-orders-box">
+        <h3>متابعة طلباتي</h3>
+        <div id="my-orders-list"></div>
+    </div>
+
     <div class="grid" id="store-grid"></div>
 </div>
 
-<!-- درج السلة -->
 <div class="drawer-backdrop" id="cart-drawer" onclick="if(event.target===this) closeCartDrawer()">
     <div class="drawer">
         <div>
@@ -174,11 +269,10 @@
     </div>
 </div>
 
-<!-- نافذة تسجيل الدخول بدون جوجل ومع Invalid password -->
 <div class="modal" id="auth-modal">
     <div class="modal-box">
         <h2 style="margin-bottom:10px;">تسجيل الدخول</h2>
-        <input type="text" id="auth-user" placeholder="اسم المستخدم أو البريد">
+        <input type="text" id="auth-user" placeholder="اسم المستخدم">
         <input type="password" id="auth-pass" placeholder="كلمة المرور">
         <div id="auth-error" class="error-inline"></div>
         <button type="button" class="btn" style="width:100%; margin-top:8px;" onclick="submitSignIn()">دخول</button>
@@ -186,7 +280,6 @@
     </div>
 </div>
 
-<!-- نافذة الدفع في المتجر -->
 <div class="modal" id="store-checkout-modal">
     <div class="modal-box">
         <h2>إتمام الطلب</h2>
@@ -200,14 +293,28 @@
             <button type="button" class="method-btn active" id="sm-cash" onclick="pickStoreMethod('كاش')">كاش</button>
         </div>
 
-        <div id="st-qr-box" style="display:none; text-align:center; margin:10px 0;">
-            <img id="st-qr-img" src="" onerror="this.onerror=null; this.src=this.dataset.fb;" alt="QR" class="qr-img">
-            <p id="st-qr-label" style="font-weight:800;"></p>
+        <div id="st-transfer-box" class="transfer-box">
+            <div id="st-transfer-info" style="font-weight:800; margin-bottom:8px;"></div>
+            <a id="st-transfer-link" href="#" target="_blank" rel="noopener noreferrer" class="btn">فتح التحويل</a>
+            <label style="display:block; margin-top:10px; font-weight:800; text-align:right;">ارفع صورة التحويل:</label>
+            <input type="file" id="st-proof-file" accept="image/*" onchange="handleProofUpload(event)">
+            <img id="st-proof-preview" class="proof-preview" alt="صورة التحويل">
         </div>
 
         <button type="button" class="btn btn-success" style="width:100%; margin-top:8px;" onclick="sendStoreOrder()">تأكيد الطلب</button>
         <button type="button" class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeStoreCheckout()">رجوع</button>
     </div>
+</div>
+
+<div class="hidden-corner-box">
+    <button type="button" class="hidden-corner-trigger" aria-label="nav" onclick="document.getElementById('qmenu').classList.toggle('open')"></button>
+</div>
+<div class="hidden-corner-menu" id="qmenu">
+    <a href="index.html">Store (index.html)</a>
+    <a href="cashier.html">Cashier (cashier.html)</a>
+    <a href="cashd.html">Display (cashd.html)</a>
+    <a href="chef.html">Chef (chef.html)</a>
+    <a href="service.html">Service (service.html)</a>
 </div>
 
 <script type="module">
@@ -227,17 +334,77 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    function ringFailedTransfer() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            [0, 0.25, 0.5].forEach((offset) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(520, ctx.currentTime + offset);
+                gain.gain.setValueAtTime(0.18, ctx.currentTime + offset);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + offset);
+                osc.stop(ctx.currentTime + offset + 0.19);
+            });
+        } catch (e) {}
+    }
+
     let products = [];
     let cart = [];
     let storeMethod = "كاش";
-    let accounts = JSON.parse(localStorage.getItem("store_accounts_v1") || "[]");
+    let proofImgData = "";
+    let accounts = JSON.parse(localStorage.getItem("store_accounts_v2") || "[]");
+    let ordersMap = {};
+    let lastAlertTs = 0;
+
+    const savedLogo = localStorage.getItem("store_logo_v2");
+    if (savedLogo) {
+        const img = document.getElementById("header-logo");
+        img.src = savedLogo;
+        img.style.display = "block";
+    }
+    if (localStorage.getItem("store_alt_design_v2") === "1") {
+        document.body.classList.add("alt-design");
+    }
+
+    window.uploadStoreLogo = (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+            localStorage.setItem("store_logo_v2", r.result);
+            const img = document.getElementById("header-logo");
+            img.src = r.result;
+            img.style.display = "block";
+        };
+        r.readAsDataURL(f);
+    };
+
+    window.flipDesign = () => {
+        document.body.classList.toggle("alt-design");
+        localStorage.setItem("store_alt_design_v2", document.body.classList.contains("alt-design") ? "1" : "0");
+    };
+
+    window.handleProofUpload = (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+            proofImgData = r.result;
+            const prev = document.getElementById("st-proof-preview");
+            prev.src = r.result;
+            prev.style.display = "block";
+        };
+        r.readAsDataURL(f);
+    };
 
     onValue(ref(db, "settings"), (s) => {
-        if(!s.exists()) return;
+        if (!s.exists()) return;
         const st = s.val();
-        if(st.name) document.getElementById("store-brand").innerText = st.name;
-        document.documentElement.style.setProperty("--primary", st.theme || "#ea580c");
-        document.body.classList.toggle("dark", !!st.dark);
+        if (st.name) document.getElementById("store-brand").innerText = st.name;
     });
 
     onValue(ref(db, "products"), (s) => {
@@ -245,9 +412,39 @@
         renderGrid();
     });
 
+    onValue(ref(db, "orders"), (s) => {
+        ordersMap = s.exists() ? s.val() : {};
+        renderMyOrders();
+    });
+
+    onValue(ref(db, "storeTransferAlert"), (s) => {
+        const banner = document.getElementById("transfer-alert-banner");
+        if (!s.exists() || !s.val() || !s.val().active) {
+            banner.style.display = "none";
+            return;
+        }
+        const al = s.val();
+        const loggedUser = sessionStorage.getItem("store_user");
+        if (loggedUser && al.customerName && al.customerName !== "عميل أونلاين" && al.customerName !== loggedUser) {
+            return;
+        }
+        document.getElementById("transfer-alert-details").innerText =
+            `طلب #${al.orderNum || ""} (${al.paymentMethod || ""}) — هناك مشكلة في التحويل لم يصل أي مبلغ.`;
+        banner.style.display = "block";
+        if (al.ts && al.ts !== lastAlertTs) {
+            lastAlertTs = al.ts;
+            ringFailedTransfer();
+        }
+    });
+
+    window.dismissTransferAlert = async () => {
+        document.getElementById("transfer-alert-banner").style.display = "none";
+        await set(ref(db, "storeTransferAlert"), { active: false }).catch(() => {});
+    };
+
     function renderGrid() {
         const grid = document.getElementById("store-grid");
-        if(!products.length) {
+        if (!products.length) {
             grid.innerHTML = `<p>لا توجد منتجات حالياً.</p>`;
             return;
         }
@@ -255,7 +452,7 @@
             const media = p.img && (p.img.startsWith("http") || p.img.startsWith("data:image"))
                 ? `<img src="${p.img}" class="thumb" alt="${p.name}">`
                 : `<div class="thumb">${p.img || "🛍️"}</div>`;
-            const addonsHtml = (p.addons || []).map((a, aIdx) => `
+            const addonsHtml = (p.addons || []).map((a) => `
                 <label class="addon-opt">
                     <input type="checkbox" class="chk-addon-${idx}" data-name="${a.name}" data-price="${a.price || 0}">
                     <span>+ ${a.name} (${a.price || 0} جنيه مصري)</span>
@@ -277,7 +474,7 @@
 
     window.addToStoreCart = (idx) => {
         const p = products[idx];
-        if(!p) return;
+        if (!p) return;
         const chosen = [];
         document.querySelectorAll(`.chk-addon-${idx}:checked`).forEach(el => {
             chosen.push({ name: el.dataset.name, price: Number(el.dataset.price) || 0 });
@@ -320,38 +517,80 @@
     };
     window.closeAuthModal = () => { document.getElementById("auth-modal").style.display = "none"; };
 
+    function applyLoggedInUser(u) {
+        sessionStorage.setItem("store_user", u);
+        document.getElementById("signed-user-badge").innerText = u;
+        document.getElementById("btn-open-auth").style.display = "none";
+        renderMyOrders();
+    }
+
     window.submitSignIn = () => {
         const u = document.getElementById("auth-user").value.trim();
         const p = document.getElementById("auth-pass").value;
         const err = document.getElementById("auth-error");
-        if(!u || !p) {
+        if (!u || !p) {
             err.innerText = "Invalid password";
             return;
         }
         const found = accounts.find(acc => acc.user === u);
-        if(found && found.pass !== p) {
+        if (found && found.pass !== p) {
             err.innerText = "Invalid password";
             return;
         }
-        if(!found) {
+        if (!found) {
             accounts.push({ user: u, pass: p });
-            localStorage.setItem("store_accounts_v1", JSON.stringify(accounts));
+            localStorage.setItem("store_accounts_v2", JSON.stringify(accounts));
         }
-        sessionStorage.setItem("store_user", u);
-        document.getElementById("signed-user-badge").innerText = u;
-        document.getElementById("btn-open-auth").style.display = "none";
+        applyLoggedInUser(u);
         closeAuthModal();
     };
 
-    if(sessionStorage.getItem("store_user")) {
-        document.getElementById("signed-user-badge").innerText = sessionStorage.getItem("store_user");
-        document.getElementById("btn-open-auth").style.display = "none";
+    if (sessionStorage.getItem("store_user")) {
+        applyLoggedInUser(sessionStorage.getItem("store_user"));
+    }
+
+    function paidBadge(o) {
+        if (o.paymentStatus === "Paid") return `<span class="badge-paid">مدفوع</span>`;
+        if (o.paymentStatus === "Not Arrived") return `<span class="badge-failed">لم يصل التحويل</span>`;
+        return `<span class="badge-pending">بانتظار التحقق</span>`;
+    }
+
+    function renderMyOrders() {
+        const loggedUser = sessionStorage.getItem("store_user");
+        const box = document.getElementById("my-orders-box");
+        if (!loggedUser) {
+            box.style.display = "none";
+            return;
+        }
+        const mine = Object.values(ordersMap)
+            .filter(o => o && o.customerName === loggedUser)
+            .sort((a, b) => (b.orderNum || 0) - (a.orderNum || 0));
+        if (!mine.length) {
+            box.style.display = "none";
+            return;
+        }
+        box.style.display = "block";
+        document.getElementById("my-orders-list").innerHTML = mine.map(o => `
+            <div class="my-order-item">
+                <div>
+                    <strong>طلب #${o.orderNum}</strong> — ${o.total} جنيه مصري (${o.paymentMethod})
+                    ${paidBadge(o)}
+                </div>
+                <span style="font-weight:900; color:var(--primary);">الحالة: ${o.status || "Pending Verification"}</span>
+            </div>
+        `).join("");
     }
 
     window.openStoreCheckout = () => {
-        if(!cart.length) return;
+        if (!cart.length) return;
         const total = cart.reduce((s, it) => s + Number(it.price || 0), 0);
         document.getElementById("st-total").innerText = `${total} جنيه مصري`;
+        if (sessionStorage.getItem("store_user") && !document.getElementById("st-name").value) {
+            document.getElementById("st-name").value = sessionStorage.getItem("store_user");
+        }
+        proofImgData = "";
+        document.getElementById("st-proof-file").value = "";
+        document.getElementById("st-proof-preview").style.display = "none";
         closeCartDrawer();
         pickStoreMethod("كاش");
         document.getElementById("store-checkout-modal").style.display = "flex";
@@ -361,46 +600,55 @@
     window.pickStoreMethod = (m) => {
         storeMethod = m;
         document.querySelectorAll("#store-checkout-modal .method-btn").forEach(b => b.classList.remove("active"));
-        if(m === "تيلدا") document.getElementById("sm-tilda").classList.add("active");
-        if(m === "إنستا باي") document.getElementById("sm-insta").classList.add("active");
-        if(m === "كاش") document.getElementById("sm-cash").classList.add("active");
+        if (m === "تيلدا") document.getElementById("sm-tilda").classList.add("active");
+        if (m === "إنستا باي") document.getElementById("sm-insta").classList.add("active");
+        if (m === "كاش") document.getElementById("sm-cash").classList.add("active");
 
-        const qrBox = document.getElementById("st-qr-box");
-        const img = document.getElementById("st-qr-img");
-        if(m === "تيلدا" || m === "إنستا باي") {
-            qrBox.style.display = "block";
-            img.src = m === "تيلدا" ? "tilda.jpeg" : "Instapay.jpeg";
-            img.dataset.fb = m === "تيلدا" ? "138717.jpg" : "138721.jpg";
-            document.getElementById("st-qr-label").innerText = `امسح كود ${m}`;
+        const tBox = document.getElementById("st-transfer-box");
+        const info = document.getElementById("st-transfer-info");
+        const link = document.getElementById("st-transfer-link");
+        if (m === "تيلدا") {
+            tBox.style.display = "block";
+            info.innerText = "تحويل تيلدا: 0101509950128";
+            link.href = "https://telda.app";
+        } else if (m === "إنستا باي") {
+            tBox.style.display = "block";
+            info.innerText = "إنستا باي: ali_khalid_massoud@instapay (0101509950128)";
+            link.href = "https://ipn.eg";
         } else {
-            qrBox.style.display = "none";
+            tBox.style.display = "none";
         }
     };
 
     window.sendStoreOrder = async () => {
-        if(!cart.length) return;
+        if (!cart.length) return;
         const total = cart.reduce((s, it) => s + Number(it.price || 0), 0);
         const snap = await get(ref(db, "orderCounter")).catch(() => null);
         const nextNum = (snap && snap.exists() ? Number(snap.val()) : 0) + 1;
         set(ref(db, "orderCounter"), nextNum).catch(() => {});
 
+        const isTransfer = storeMethod === "إنستا باي" || storeMethod === "تيلدا";
+        const custName = document.getElementById("st-name").value.trim() || sessionStorage.getItem("store_user") || "عميل أونلاين";
         await set(push(ref(db, "orders")), {
             orderNum: nextNum,
             source: "Store",
-            customerName: document.getElementById("st-name").value.trim() || sessionStorage.getItem("store_user") || "عميل أونلاين",
+            customerName: custName,
             customerPhone: document.getElementById("st-phone").value.trim() || "-",
             items: cart,
             total,
             paymentMethod: storeMethod,
-            status: "Started Preparing",
-            sentToChef: true,
+            paymentStatus: isTransfer ? "Pending Verification" : "Paid",
+            transferProofImg: isTransfer ? proofImgData : "",
+            status: isTransfer ? "Pending Transfer Check" : "Started Preparing",
+            sentToChef: !isTransfer,
             createdAt: Date.now()
         }).catch(() => {});
 
         cart = [];
+        proofImgData = "";
         updateCartUI();
         closeStoreCheckout();
-        alert(`تم إرسال طلبك رقم #${nextNum}`);
+        renderMyOrders();
     };
 
     updateCartUI();
