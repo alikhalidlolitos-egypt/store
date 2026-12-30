@@ -144,6 +144,17 @@
             padding-top: 10px;
         }
 
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .stat-val { font-size: 1.8rem; font-weight: 900; color: var(--primary); margin: 6px 0; }
+        .adjust-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+        .adjust-row input { margin: 0; width: 90px; }
+
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; justify-content: center; align-items: center; padding: 16px; }
         .modal-box { background: var(--card); color: var(--text); width: 100%; max-width: 510px; border-radius: 16px; padding: 22px; max-height: 92vh; overflow-y: auto; }
         .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
@@ -189,6 +200,7 @@
         <button type="button" id="btn-tab-pos" class="tab-btn active" onclick="showTab('pos-tab', this)">POS الكاشير</button>
         <button type="button" id="btn-tab-paused" class="tab-btn" onclick="showTab('paused-tab', this)">Paused Orders (<span id="paused-count">0</span>)</button>
         <button type="button" id="btn-tab-incoming" class="tab-btn" onclick="showTab('incoming-tab', this)">الطلبات الواردة</button>
+        <button type="button" id="btn-tab-analytics" class="tab-btn" onclick="showTab('analytics-tab', this)">Analytics</button>
         <button type="button" id="btn-tab-users" class="tab-btn" onclick="showTab('users-tab', this)">المستخدمين</button>
         <button type="button" id="btn-tab-settings" class="tab-btn" onclick="showTab('settings-tab', this)">الإعدادات والمنتجات</button>
     </div>
@@ -251,12 +263,54 @@
     <div id="incoming-list" style="margin-top:12px;"></div>
 </div>
 
+<!-- التحليلات Analytics -->
+<div id="analytics-tab" class="section">
+    <h2>Analytics — متحصلات اليوم وتعديل الأرصدة</h2>
+    <div class="analytics-grid">
+        <div class="stat-box">
+            <div>إنستا باي (InstaPay)</div>
+            <div class="stat-val" id="an-insta">0 جنيه مصري</div>
+            <div class="adjust-row">
+                <input type="number" id="adj-insta" placeholder="مبلغ">
+                <button type="button" class="btn btn-success" onclick="adjustMethodTotal('إنستا باي', 1)">+</button>
+                <button type="button" class="btn btn-danger" onclick="adjustMethodTotal('إنستا باي', -1)">-</button>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <div>تيلدا (Tilda)</div>
+            <div class="stat-val" id="an-tilda">0 جنيه مصري</div>
+            <div class="adjust-row">
+                <input type="number" id="adj-tilda" placeholder="مبلغ">
+                <button type="button" class="btn btn-success" onclick="adjustMethodTotal('تيلدا', 1)">+</button>
+                <button type="button" class="btn btn-danger" onclick="adjustMethodTotal('تيلدا', -1)">-</button>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <div>كاش (Cash)</div>
+            <div class="stat-val" id="an-cash">0 جنيه مصري</div>
+            <div class="adjust-row">
+                <input type="number" id="adj-cash" placeholder="مبلغ">
+                <button type="button" class="btn btn-success" onclick="adjustMethodTotal('كاش', 1)">+</button>
+                <button type="button" class="btn btn-danger" onclick="adjustMethodTotal('كاش', -1)">-</button>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <div>إجمالي اليوم الكلي</div>
+            <div class="stat-val" id="an-total" style="color:var(--success);">0 جنيه مصري</div>
+            <div style="font-size:0.9rem; opacity:0.8;">عدد الطلبات: <strong id="an-orders-count">0</strong></div>
+        </div>
+    </div>
+</div>
+
 <!-- المستخدمين -->
 <div id="users-tab" class="section">
     <div class="card">
         <h3>إضافة مستخدم جديد</h3>
-        <input type="text" id="u-name" placeholder="اسم المستخدم (مثال: علي)">
-        <input type="text" id="u-pin" placeholder="كود المستخدم (مثال: 1)">
+        <input type="text" id="u-name" placeholder="اسم المستخدم">
+        <input type="text" id="u-pin" placeholder="كود المستخدم">
         <button type="button" class="btn btn-success" onclick="addStaffUser()">إضافة المستخدم</button>
     </div>
     <div class="card">
@@ -279,7 +333,7 @@
 
     <div class="card">
         <h3>إضافة منتج جديد</h3>
-        <input type="text" id="new-name" placeholder="اسم المنتج (يترجم تلقائياً عند تغيير اللغة)">
+        <input type="text" id="new-name" placeholder="اسم المنتج">
         <input type="text" id="new-cat" placeholder="القسم">
         <input type="number" id="new-cost" placeholder="التكلفة">
         <input type="number" id="new-price" placeholder="سعر البيع">
@@ -318,7 +372,6 @@
             <button type="button" class="method-btn active" id="m-cash" onclick="chooseMethod('كاش')">كاش</button>
         </div>
 
-        <!-- عرض QR تيلدا -->
         <div id="tilda-box" style="display:none; text-align:center; background:var(--bg); border:1px solid var(--border); padding:12px; border-radius:12px; margin:10px 0;">
             <p style="font-weight:800;">QR تيلدا ظاهر أيضاً على شاشة العميل</p>
             <img src="tilda.jpeg" onerror="this.onerror=null; this.src='138717.jpg';" alt="Tilda QR" class="qr-preview-img">
@@ -328,7 +381,6 @@
             </div>
         </div>
 
-        <!-- عرض QR إنستا باي -->
         <div id="insta-box" style="display:none; text-align:center; background:var(--bg); border:1px solid var(--border); padding:12px; border-radius:12px; margin:10px 0;">
             <p style="font-weight:800;">QR إنستا باي ظاهر أيضاً على شاشة العميل</p>
             <img src="Instapay.jpeg" onerror="this.onerror=null; this.src='138721.jpg';" alt="InstaPay QR" class="qr-preview-img">
@@ -338,7 +390,6 @@
             </div>
         </div>
 
-        <!-- حساب الكاش -->
         <div id="cash-box">
             <label>المبلغ المستلم كاش:</label>
             <input type="number" id="cash-received-input" value="0" oninput="recalcCash()">
@@ -350,16 +401,7 @@
                 <button type="button" class="num-btn" onclick="addCashAmt(20)">20+</button>
                 <button type="button" class="num-btn" onclick="addCashAmt(10)">10+</button>
                 <button type="button" class="num-btn" onclick="addCashAmt(5)">5+</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('1')">1</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('2')">2</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('3')">3</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('4')">4</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('5')">5</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('6')">6</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('7')">7</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('8')">8</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('9')">9</button>
-                <button type="button" class="num-btn" onclick="addCashDigit('0')">0</button>
+                
                 <button type="button" class="num-btn" onclick="clearCashInput()">مسح</button>
             </div>
             <div id="cash-change-display" style="font-size:1.1rem; font-weight:800; color:var(--success); margin:8px 0;">الباقي: 0 جنيه مصري</div>
@@ -387,6 +429,24 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    /* صوت تنبيه عند وصول أو إتمام طلب */
+    function playChime() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(740, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.16);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+        } catch (e) {}
+    }
+
     const dictArToEn = { "كرواسون": "Croissant", "جبنة": "Cheese", "نوتيلا": "Nutella", "لوتس": "Lotus", "قهوة": "Coffee", "عصير": "Juice" };
     const dictEnToAr = Object.fromEntries(Object.entries(dictArToEn).map(([ar, en]) => [en.toLowerCase(), ar]));
     function autoTranslate(name, targetLang) {
@@ -401,27 +461,33 @@
     let products = [];
     let pausedOrders = [];
     let ordersMap = {};
+    let knownOrderKeys = new Set();
+    let initialOrdersLoaded = false;
+    let manualAdj = { insta: 0, tilda: 0, cash: 0 };
     let settings = { name: "", grade: "", theme: "#ea580c", dark: false, lang: "ar" };
     let cart = [];
     let selectedCartIndex = null;
     let payMethod = "كاش";
 
     function saveLocal() {
-        localStorage.setItem("pos_products_v6", JSON.stringify(products));
-        localStorage.setItem("pos_users_v6", JSON.stringify(staffUsers));
-        localStorage.setItem("pos_paused_v6", JSON.stringify(pausedOrders));
-        localStorage.setItem("pos_settings_v6", JSON.stringify(settings));
+        localStorage.setItem("pos_products_v7", JSON.stringify(products));
+        localStorage.setItem("pos_users_v7", JSON.stringify(staffUsers));
+        localStorage.setItem("pos_paused_v7", JSON.stringify(pausedOrders));
+        localStorage.setItem("pos_settings_v7", JSON.stringify(settings));
+        localStorage.setItem("pos_adj_v7", JSON.stringify(manualAdj));
     }
 
     try {
-        const p = JSON.parse(localStorage.getItem("pos_products_v6"));
-        const u = JSON.parse(localStorage.getItem("pos_users_v6"));
-        const pz = JSON.parse(localStorage.getItem("pos_paused_v6"));
-        const st = JSON.parse(localStorage.getItem("pos_settings_v6"));
+        const p = JSON.parse(localStorage.getItem("pos_products_v7"));
+        const u = JSON.parse(localStorage.getItem("pos_users_v7"));
+        const pz = JSON.parse(localStorage.getItem("pos_paused_v7"));
+        const st = JSON.parse(localStorage.getItem("pos_settings_v7"));
+        const aj = JSON.parse(localStorage.getItem("pos_adj_v7"));
         if(Array.isArray(p)) products = p;
         if(Array.isArray(u)) staffUsers = u;
         if(Array.isArray(pz)) pausedOrders = pz;
         if(st) settings = { ...settings, ...st };
+        if(aj) manualAdj = { ...manualAdj, ...aj };
     } catch (e) {}
 
     if(sessionStorage.getItem("authorized_cashier.html") === "true") {
@@ -455,6 +521,14 @@
         renderPausedOrders();
     });
 
+    onValue(ref(db, "manualAnalyticsAdj"), (snap) => {
+        if(snap.exists()) {
+            manualAdj = { ...manualAdj, ...snap.val() };
+            saveLocal();
+        }
+        renderAnalytics();
+    });
+
     onValue(ref(db, "settings"), (snap) => {
         if(snap.exists()) {
             settings = { ...settings, ...snap.val() };
@@ -466,7 +540,16 @@
 
     onValue(ref(db, "orders"), (snap) => {
         ordersMap = snap.exists() ? snap.val() : {};
+        const keys = Object.keys(ordersMap);
+        if(initialOrdersLoaded) {
+            const hasNew = keys.some(k => !knownOrderKeys.has(k));
+            if(hasNew) playChime();
+        } else {
+            initialOrdersLoaded = true;
+        }
+        knownOrderKeys = new Set(keys);
         renderIncomingOrders();
+        renderAnalytics();
     });
 
     onValue(ref(db, "customerCheckoutView"), (snap) => {
@@ -742,7 +825,6 @@
         document.getElementById("checkout-modal").style.display = "none";
         await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
         await set(ref(db, "customerLiveCart"), { hasItems: false, storeName: settings.name || "", items: [], total: 0 }).catch(() => {});
-        alert("تم نقل الطلب إلى Paused Orders لحين وصول التحويل");
     }
 
     window.pauseCurrentOrder = pauseCurrentOrder;
@@ -751,7 +833,14 @@
     window.resumePausedOrder = async (idx) => {
         const target = pausedOrders[idx];
         if(!target) return;
-        cart = JSON.parse(JSON.stringify(target.items || []));
+        cart = (target.items || []).map(it => ({
+            name: it.name,
+            basePrice: Number(it.basePrice ?? it.price ?? 0),
+            cost: Number(it.cost || 0),
+            addons: Array.isArray(it.addons)
+                ? it.addons.map(a => typeof a === "string" ? { name: a, price: 0 } : a)
+                : []
+        }));
         selectedCartIndex = cart.length ? 0 : null;
         document.getElementById("chk-name").value = target.customerName === "عميل" ? "" : target.customerName;
         document.getElementById("chk-phone").value = target.customerPhone === "-" ? "" : target.customerPhone;
@@ -759,9 +848,16 @@
         saveLocal();
         renderPausedOrders();
         renderCart();
+        window.showTab("pos-tab", document.getElementById("btn-tab-pos"));
         await set(ref(db, "pausedOrders"), pausedOrders).catch(() => {});
         await syncLiveCartToCustomer();
-        window.showTab("pos-tab", document.getElementById("btn-tab-pos"));
+    };
+
+    window.deletePausedOrder = async (idx) => {
+        pausedOrders.splice(idx, 1);
+        saveLocal();
+        renderPausedOrders();
+        await set(ref(db, "pausedOrders"), pausedOrders).catch(() => {});
     };
 
     window.clearAllPausedOrders = async () => {
@@ -781,11 +877,47 @@
                         <p style="margin-top:4px;">${(p.items||[]).map(it => it.name + (it.addons?.length ? ' + ' + it.addons.map(a => a.name || a).join(' + ') : '')).join(' ، ')}</p>
                         <strong>الإجمالي: ${p.total} جنيه مصري</strong> — ${p.pausedAt}
                     </div>
-                    <button type="button" class="btn btn-success" onclick="resumePausedOrder(${i})">استكمال الطلب</button>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-success" onclick="resumePausedOrder(${i})">استكمال الطلب</button>
+                        <button type="button" class="btn btn-danger" onclick="deletePausedOrder(${i})">حذف</button>
+                    </div>
                 </div>
             </div>
         `).join("") || "<p>لا توجد طلبات معلقة حالياً.</p>";
     }
+
+    function renderAnalytics() {
+        const validOrders = Object.values(ordersMap).filter(o => o && o.status !== "Cancelled");
+        let instaSum = Number(manualAdj.insta || 0);
+        let tildaSum = Number(manualAdj.tilda || 0);
+        let cashSum = Number(manualAdj.cash || 0);
+
+        validOrders.forEach(o => {
+            const amt = Number(o.total || 0);
+            if(o.paymentMethod === "إنستا باي") instaSum += amt;
+            else if(o.paymentMethod === "تيلدا") tildaSum += amt;
+            else cashSum += amt;
+        });
+
+        document.getElementById("an-insta").innerText = `${instaSum} جنيه مصري`;
+        document.getElementById("an-tilda").innerText = `${tildaSum} جنيه مصري`;
+        document.getElementById("an-cash").innerText = `${cashSum} جنيه مصري`;
+        document.getElementById("an-total").innerText = `${instaSum + tildaSum + cashSum} جنيه مصري`;
+        document.getElementById("an-orders-count").innerText = validOrders.length;
+    }
+
+    window.adjustMethodTotal = async (method, sign) => {
+        const idMap = { "إنستا باي": "adj-insta", "تيلدا": "adj-tilda", "كاش": "adj-cash" };
+        const keyMap = { "إنستا باي": "insta", "تيلدا": "tilda", "كاش": "cash" };
+        const val = Number(document.getElementById(idMap[method]).value) || 0;
+        if(!val) return;
+        const k = keyMap[method];
+        manualAdj[k] = Number(manualAdj[k] || 0) + (sign * val);
+        document.getElementById(idMap[method]).value = "";
+        saveLocal();
+        renderAnalytics();
+        await set(ref(db, "manualAnalyticsAdj"), manualAdj).catch(() => {});
+    };
 
     function syncMethodUI(method) {
         payMethod = method;
@@ -892,6 +1024,8 @@
         await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
         await set(ref(db, "customerLiveCart"), { hasItems: false, storeName: settings.name || "", items: [], total: 0 }).catch(() => {});
 
+        playChime();
+
         const box = document.getElementById("last-receipt-box");
         box.style.display = "block";
         box.innerHTML = `<strong>تم إتمام الطلب #${nextNum}</strong> | الدفع: <strong>${payMethod}</strong> | الإجمالي: <strong>${total} جنيه مصري</strong> ${payMethod === "كاش" ? `| الباقي: <strong>${changeAmt} جنيه مصري</strong>` : ""}`;
@@ -908,7 +1042,7 @@
         const list = Object.entries(ordersMap).sort((a,b) => (b[1].orderNum||0) - (a[1].orderNum||0));
         document.getElementById("incoming-list").innerHTML = list.map(([key, o]) => `
             <div class="card">
-                <h3>#${o.orderNum} — ${o.customerName} (${o.paymentMethod}) — ${o.total} جنيه مصري</h3>
+                <h3>#${o.orderNum} — ${o.customerName} (${o.paymentMethod}) — ${o.total} جنيه مصري <span style="font-size:0.85rem; opacity:0.8;">[${o.status}]</span></h3>
                 <p style="margin-top:6px;">${(o.items||[]).map(i => i.name + (i.addons?.length ? ' ('+i.addons.join(', ')+')' : '')).join(' ، ')}</p>
                 <div style="display:flex; gap:8px; margin-top:10px;">
                     <button type="button" class="btn" onclick="showOnDisplay(${o.orderNum})">عرض على شاشة العميل</button>
@@ -934,6 +1068,7 @@
     renderManageProducts();
     renderPausedOrders();
     renderUsersList();
+    renderAnalytics();
 </script>
 </body>
 </html>
