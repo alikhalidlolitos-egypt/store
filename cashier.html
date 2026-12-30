@@ -201,6 +201,7 @@
             align-items: center;
             z-index: 9999;
             padding: 20px;
+            gap: 8px;
         }
 
         .quick-nav { position: fixed; bottom: 18px; left: 18px; z-index: 9999; }
@@ -214,8 +215,9 @@
 
 <div id="lock-screen">
     <h2>دخول الكاشير</h2>
-    <input type="password" id="pin-input" placeholder="أدخل كود الدخول" style="max-width:250px; text-align:center; color:#1c1917; background:#fff;">
-    <button type="button" class="btn" style="margin-top:10px;" onclick="unlockCashier()">دخول</button>
+    <p style="font-size:0.9rem; opacity:0.8;">أدخل كود الكاشير لفتح الشاشة</p>
+    <input type="password" id="pin-input" placeholder="أدخل كود الدخول" style="max-width:250px; text-align:center; color:#1c1917; background:#fff;" onkeydown="if(event.key==='Enter') unlockCashier()">
+    <button type="button" class="btn" style="margin-top:6px; min-width:140px;" onclick="unlockCashier()">دخول</button>
 </div>
 
 <div class="topbar">
@@ -229,12 +231,12 @@
     </div>
     <div class="nav-group">
         <span id="active-staff-label" style="font-weight:800; color:var(--primary);"></span>
+        <button type="button" class="btn btn-outline" onclick="lockCashierScreen()">قفل الشاشة</button>
         <button type="button" class="btn btn-outline" onclick="toggleLang()">EN / عربي</button>
         <button type="button" class="btn btn-danger" onclick="resetCounter()">ابدأ الترتيب من 1</button>
     </div>
 </div>
 
-<!-- POS -->
 <div id="pos-tab" class="section active">
     <div id="online-ring-bar" class="online-ring-bar">
         <strong>🔔 تن تن تن تن تن — يوجد طلب أونلاين جديد من المتجر بانتظار المراجعة!</strong>
@@ -276,7 +278,6 @@
     </div>
 </div>
 
-<!-- الطلبات المعلقة Paused Orders -->
 <div id="paused-tab" class="section">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
         <h2>Paused Orders</h2>
@@ -285,18 +286,16 @@
     <div id="paused-list" style="margin-top:12px;"></div>
 </div>
 
-<!-- الطلبات الواردة + تأكيد وصول التحويل -->
 <div id="incoming-tab" class="section">
     <h2>الطلبات الواردة والتحقق من التحويل</h2>
     <div class="filter-bar">
         <button type="button" class="tab-btn active" id="flt-active" onclick="setOrdersFilter('active', this)">الطلبات الجارية</button>
-        <button type="button" class="tab-btn" id="flt-completed" onclick="setOrdersFilter('completed', this)">الطلبات المنتهية</button>
+        <button type="button" class="tab-btn" id="flt-completed" onclick="setOrdersFilter('completed', this)">الطلبات المنتهية / المسلمة</button>
         <button type="button" class="tab-btn" id="flt-cancelled" onclick="setOrdersFilter('cancelled', this)">الطلبات الملغية</button>
     </div>
     <div id="incoming-list" style="margin-top:12px;"></div>
 </div>
 
-<!-- التحليلات Analytics -->
 <div id="analytics-tab" class="section">
     <h2>Analytics</h2>
     <div class="analytics-grid">
@@ -335,7 +334,6 @@
     </div>
 </div>
 
-<!-- المستخدمين -->
 <div id="users-tab" class="section">
     <div class="card">
         <h3>إضافة مستخدم جديد</h3>
@@ -349,7 +347,6 @@
     </div>
 </div>
 
-<!-- الإعدادات والمنتجات -->
 <div id="settings-tab" class="section">
     <div class="card">
         <h3>إعدادات المتجر</h3>
@@ -389,7 +386,20 @@
     </div>
 </div>
 
-<!-- نافذة Checkout -->
+<!-- نافذة تأكيد الحذف النهائي بكود 8787 -->
+<div class="modal" id="delete-order-modal">
+    <div class="modal-box">
+        <h3 style="color:var(--danger);">حذف نهائي للطلب</h3>
+        <p id="del-order-desc" style="margin:8px 0; font-weight:700;"></p>
+        <label>أدخل الكود السري (8787) للحذف النهائي:</label>
+        <input type="password" id="del-passcode-input" placeholder="8787" style="text-align:center;" onkeydown="if(event.key==='Enter') confirmPermanentDelete()">
+        <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-danger" style="flex:1;" onclick="confirmPermanentDelete()">تأكيد الحذف النهائي</button>
+            <button type="button" class="btn btn-outline" onclick="closeDeleteOrderModal()">إلغاء</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal" id="checkout-modal">
     <div class="modal-box">
         <h2>Checkout</h2>
@@ -468,7 +478,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, push, update, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, push, update, get, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyD_sDrW_IprQuigzoL2sogLYYK98Y4b8ic",
@@ -483,7 +493,9 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    /* صوت نغمة Apple Pay عند الدفع المباشر أمام الكاشير */
+    const SCREEN_ACCESS_CODE = "8787";
+    const PERMANENT_DELETE_CODE = "8787";
+
     function playApplePaySound() {
         try {
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -502,7 +514,6 @@
         } catch (e) {}
     }
 
-    /* صوت "تن تن تن تن تن" المستمر لطلبات المتجر الأونلاين حتى يتم إيقافه أو مراجعة الطلب */
     let onlineRingTimer = null;
     function playSingleTan() {
         try {
@@ -549,7 +560,6 @@
         return name.split(/\s+/).map(w => targetLang === "en" ? (dictArToEn[w] || w) : (dictEnToAr[w.toLowerCase()] || w)).join(" ");
     }
 
-    const SCREEN_ACCESS_CODE = "8787";
     let staffUsers = [];
     let currentStaffName = sessionStorage.getItem("staff_user_name") || "";
     let uploadedImg = "";
@@ -565,21 +575,22 @@
     let cart = [];
     let selectedCartIndex = null;
     let payMethod = "كاش";
+    let pendingDeleteKey = null;
 
     function saveLocal() {
-        localStorage.setItem("pos_products_v10", JSON.stringify(products));
-        localStorage.setItem("pos_users_v10", JSON.stringify(staffUsers));
-        localStorage.setItem("pos_paused_v10", JSON.stringify(pausedOrders));
-        localStorage.setItem("pos_settings_v10", JSON.stringify(settings));
-        localStorage.setItem("pos_adj_v10", JSON.stringify(manualAdj));
+        localStorage.setItem("pos_products_v11", JSON.stringify(products));
+        localStorage.setItem("pos_users_v11", JSON.stringify(staffUsers));
+        localStorage.setItem("pos_paused_v11", JSON.stringify(pausedOrders));
+        localStorage.setItem("pos_settings_v11", JSON.stringify(settings));
+        localStorage.setItem("pos_adj_v11", JSON.stringify(manualAdj));
     }
 
     try {
-        const p = JSON.parse(localStorage.getItem("pos_products_v10"));
-        const u = JSON.parse(localStorage.getItem("pos_users_v10"));
-        const pz = JSON.parse(localStorage.getItem("pos_paused_v10"));
-        const st = JSON.parse(localStorage.getItem("pos_settings_v10"));
-        const aj = JSON.parse(localStorage.getItem("pos_adj_v10"));
+        const p = JSON.parse(localStorage.getItem("pos_products_v11"));
+        const u = JSON.parse(localStorage.getItem("pos_users_v11"));
+        const pz = JSON.parse(localStorage.getItem("pos_paused_v11"));
+        const st = JSON.parse(localStorage.getItem("pos_settings_v11"));
+        const aj = JSON.parse(localStorage.getItem("pos_adj_v11"));
         if (Array.isArray(p)) products = p;
         if (Array.isArray(u)) staffUsers = u;
         if (Array.isArray(pz)) pausedOrders = pz;
@@ -591,6 +602,12 @@
         document.getElementById("lock-screen").style.display = "none";
         if (currentStaffName) document.getElementById("active-staff-label").innerText = `المستخدم: ${currentStaffName}`;
     }
+
+    window.lockCashierScreen = () => {
+        sessionStorage.removeItem("authorized_cashier.html");
+        document.getElementById("pin-input").value = "";
+        document.getElementById("lock-screen").style.display = "flex";
+    };
 
     onValue(ref(db, "staffUsers"), (snap) => {
         if (snap.exists()) {
@@ -1219,6 +1236,34 @@
         renderIncomingOrders();
     };
 
+    window.openDeleteOrderModal = (key) => {
+        const o = ordersMap[key];
+        pendingDeleteKey = key;
+        document.getElementById("del-order-desc").innerText = o
+            ? `سيتم حذف الطلب #${o.orderNum} (${o.customerName || "عميل"} — الحالة: ${o.status || ""}) نهائياً من قاعدة البيانات.`
+            : "سيتم حذف الطلب نهائياً.";
+        document.getElementById("del-passcode-input").value = "";
+        document.getElementById("delete-order-modal").style.display = "flex";
+        setTimeout(() => document.getElementById("del-passcode-input").focus(), 50);
+    };
+
+    window.closeDeleteOrderModal = () => {
+        pendingDeleteKey = null;
+        document.getElementById("delete-order-modal").style.display = "none";
+    };
+
+    window.confirmPermanentDelete = async () => {
+        const code = document.getElementById("del-passcode-input").value.trim();
+        if (code !== PERMANENT_DELETE_CODE) {
+            return alert("كود الحذف النهائي غير صحيح");
+        }
+        if (!pendingDeleteKey) return;
+        const keyToRemove = pendingDeleteKey;
+        closeDeleteOrderModal();
+        stopOnlineRing();
+        await remove(ref(db, `orders/${keyToRemove}`)).catch(() => {});
+    };
+
     function renderIncomingOrders() {
         const list = Object.entries(ordersMap)
             .filter(([, o]) => {
@@ -1235,6 +1280,7 @@
             const proofHtml = o.transferProofImg
                 ? `<div style="margin-top:8px;"><strong style="font-size:0.85rem;">صورة التحويل:</strong><img src="${o.transferProofImg}" class="proof-thumb" alt="إثبات التحويل"></div>`
                 : "";
+            const noteHtml = o.note ? `<div style="margin-top:6px; color:#d97706; font-weight:800;">💬 ${o.note}</div>` : "";
             return `
                 <div class="card">
                     <h3>
@@ -1243,6 +1289,7 @@
                         <span style="font-size:0.85rem; opacity:0.8;">[${o.status}]</span>
                     </h3>
                     <p style="margin-top:6px;">${(o.items||[]).map(i => i.name + (i.addons?.length ? ' ('+i.addons.join(', ')+')' : '')).join(' ، ')}</p>
+                    ${noteHtml}
                     ${proofHtml}
                     <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
                         ${ordersFilter === "active" && isTransfer ? `
@@ -1251,7 +1298,8 @@
                             <button type="button" class="btn btn-amber" onclick="reportTransferNotArrivedAndSendChef('${key}', JSON.parse(decodeURIComponent('${safeOrderJson}')))">لم تصل ورفع للشيف</button>
                         ` : ""}
                         ${ordersFilter === "active" ? `<button type="button" class="btn" onclick="showOnDisplay(${o.orderNum})">عرض على شاشة العميل</button>` : ""}
-                        ${ordersFilter === "active" ? `<button type="button" class="btn btn-danger" onclick="cancelOrder('${key}')">إلغاء</button>` : ""}
+                        ${ordersFilter === "active" ? `<button type="button" class="btn btn-amber" onclick="cancelOrder('${key}')">إلغاء الطلب</button>` : ""}
+                        <button type="button" class="btn btn-danger" onclick="openDeleteOrderModal('${key}')">حذف نهائي (8787)</button>
                     </div>
                 </div>
             `;
