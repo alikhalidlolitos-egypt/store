@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chef KDS | الشيف</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #120d0a; --card: #1f1612; --text: #fafaf9; --primary: #ea580c; --border: #3b281e; }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); padding: 20px; min-height: 100vh; overflow-x: hidden; position: relative; }
+        #emoji-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; display: none; }
+        #emoji-bg.active { display: block; }
+        .bg-emoji { position: absolute; font-size: 2rem; opacity: 0.12; animation: driftUp linear infinite; }
+        @keyframes driftUp {
+            0% { transform: translateY(105vh) rotate(0deg); }
+            100% { transform: translateY(-12vh) rotate(360deg); }
+        }
+        .app-layer { position: relative; z-index: 1; }
+        header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 18px; }
+        .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tab { padding: 8px 16px; border: none; border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer; font-weight: 700; }
+        .tab.active { background: var(--primary); color: #fff; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+        .ticket { background: var(--card); border-top: 5px solid var(--primary); border-radius: 16px; padding: 18px; transition: transform 0.2s; }
+        .ticket:hover { transform: translateY(-3px); }
+        .btn { width: 100%; padding: 8px; border: none; border-radius: 8px; color: #fff; font-weight: 700; cursor: pointer; margin-top: 6px; }
+        input { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+        .center-empty { min-height: 55vh; display: flex; justify-content: center; align-items: center; text-align: center; font-size: 1.35rem; opacity: 0.8; }
+        #lock-screen { position: fixed; inset: 0; background: #120d0a; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; gap: 10px; padding: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="emoji-bg"></div>
+
+<div id="lock-screen">
+    <h2>دخول الشيف</h2>
+    <input type="password" id="pin" placeholder="أدخل كود الدخول" style="text-align:center;">
+    <input type="text" id="chef-name-input" placeholder="اسم الشيف (اختياري لو الكود مسجل باسم مستخدم)">
+    <button class="tab active" onclick="unlockChef()">بدء العمل</button>
+</div>
+
+<div class="app-layer">
+    <header>
+        <div>
+            <h1>شاشة الشيف</h1>
+            <span id="chef-badge" style="color:#fbbf24; font-weight:700;"></span>
+        </div>
+        <div class="tabs">
+            <button class="tab active" onclick="switchView('active', this)">الطلبات الحالية</button>
+            <button class="tab" onclick="switchView('completed', this)">تم تحضيرها</button>
+            <button class="tab" onclick="switchView('cancelled', this)">الملغية</button>
+        </div>
+    </header>
+
+    <div id="view-container"></div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD_sDrW_IprQuigzoL2sogLYYK98Y4b8ic",
+        authDomain: "welcome-c24d2.firebaseapp.com",
+        databaseURL: "https://welcome-c24d2-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "welcome-c24d2",
+        storageBucket: "welcome-c24d2.firebasestorage.app",
+        messagingSenderId: "421955235546",
+        appId: "1:421955235546:web:c59682482e3c77ab13bfe3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let staffUsers = [];
+    let chefName = sessionStorage.getItem('chef_name') || '';
+    if(sessionStorage.getItem('authorized_chef.html') === 'true' && chefName) {
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('chef-badge').innerText = `الشيف: ${chefName}`;
+    }
+
+    onValue(ref(db, 'staffUsers'), (s) => {
+        staffUsers = s.exists() ? (Array.isArray(s.val()) ? s.val().filter(Boolean) : Object.values(s.val())) : [];
+    });
+
+    onValue(ref(db, 'settings'), (s) => {
+        if(!s.exists()) return;
+        const cfg = s.val();
+        document.documentElement.style.setProperty('--primary', cfg.theme || '#ea580c');
+        const layer = document.getElementById('emoji-bg');
+        if(cfg.emojiBg) {
+            layer.classList.add('active');
+            const ch = cfg.emojiChar || '🥐';
+            layer.innerHTML = Array.from({ length: 12 }, (_, i) =>
+                `<span class="bg-emoji" style="left:${(i*8+4)%95}%; animation-duration:${9+(i%5)*2}s; animation-delay:${-(i*1.5)}s;">${ch}</span>`
+            ).join('');
+        } else {
+            layer.classList.remove('active');
+            layer.innerHTML = '';
+        }
+    });
+
+    window.unlockChef = () => {
+        const pin = document.getElementById('pin').value.trim();
+        const typedName = document.getElementById('chef-name-input').value.trim();
+        const matched = staffUsers.find(u => String(u.pin) === pin);
+        if(!matched && pin !== '3333') return alert('كود غير صحيح');
+        const finalName = matched ? matched.name : (typedName || 'Chef');
+        chefName = finalName;
+        sessionStorage.setItem('authorized_chef.html', 'true');
+        sessionStorage.setItem('chef_name', finalName);
+        document.getElementById('chef-badge').innerText = `الشيف: ${finalName}`;
+        document.getElementById('lock-screen').style.display = 'none';
+    };
+
+    let orders = {};
+    let currentView = 'active';
+    onValue(ref(db, 'orders'), (s) => { orders = s.exists() ? s.val() : {}; renderView(); });
+
+    window.switchView = (v, btn) => {
+        currentView = v;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        renderView();
+    };
+
+    function renderView() {
+        const seenNums = new Set();
+        const entries = Object.entries(orders).filter(([_, o]) => {
+            if(seenNums.has(o.orderNum)) return false;
+            seenNums.add(o.orderNum);
+            if(currentView === 'active') return o.status === 'Started Preparing' || o.status === 'Almost Done';
+            if(currentView === 'completed') return o.status === 'Done' || o.status === 'Delivered';
+            if(currentView === 'cancelled') return o.status === 'Cancelled';
+            return false;
+        });
+
+        const container = document.getElementById('view-container');
+        if(!entries.length) {
+            container.innerHTML = `<div class="center-empty">لا توجد طلبات في هذا القسم حالياً</div>`;
+            return;
+        }
+
+        container.innerHTML = `<div class="grid">` + entries.map(([key, o]) => `
+            <div class="ticket">
+                <h2>#${o.orderNum} — ${o.customerName}</h2>
+                <p style="opacity:0.8;">الحالة: ${o.status} | المصدر: ${o.source} | الشيف: ${o.preparedBy || '-'}</p>
+                <ul style="list-style:none; margin:10px 0; font-size:1.05rem;">
+                    ${(o.items||[]).map(i => `<li>• ${i.name} ${i.addons?.length ? '['+i.addons.join(', ')+']' : ''}</li>`).join('')}
+                </ul>
+                ${o.notes ? `<p style="color:#fbbf24; margin-bottom:8px;">ملاحظة العميل: ${o.notes}</p>` : ''}
+                <input type="text" id="note-${key}" value="${o.chefNote || ''}" placeholder="رسالة / ملاحظة للعميل..." style="width:100%;">
+                <button class="btn" style="background:#6366f1;" onclick="saveChefNote('${key}')">إرسال ملاحظة للعميل</button>
+                ${currentView === 'active' ? `
+                    <button class="btn" style="background:#3b82f6;" onclick="setChefStatus('${key}', 'Started Preparing')">Started Preparing</button>
+                    <button class="btn" style="background:#f59e0b;" onclick="setChefStatus('${key}', 'Almost Done')">Almost Done</button>
+                    <button class="btn" style="background:#16a34a;" onclick="setChefStatus('${key}', 'Done')">Done</button>
+                ` : ''}
+            </div>
+        `).join('') + `</div>`;
+    }
+
+    window.setChefStatus = (key, st) => update(ref(db, `orders/${key}`), { status: st, preparedBy: chefName || 'Chef' });
+    window.saveChefNote = (key) => {
+        const val = document.getElementById(`note-${key}`).value.trim();
+        update(ref(db, `orders/${key}`), { chefNote: val, preparedBy: chefName || 'Chef' });
+        alert('تم تحديث الملاحظة');
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store | المتجر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fff7ed;
+            --card: #ffffff;
+            --text: #1c1917;
+            --primary: #ea580c;
+            --primary-hover: #c2410c;
+            --border: #fed7aa;
+        }
+        body.dark {
+            --bg: #120d0a;
+            --card: #1f1612;
+            --text: #fafaf9;
+            --border: #3b281e;
+        }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 100px; overflow-x: hidden; transition: background 0.3s, color 0.3s; }
+
+        #emoji-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: none; }
+        #emoji-bg.active { display: block; }
+        .bg-emoji { position: absolute; font-size: 2rem; opacity: 0.14; animation: driftUp linear infinite; }
+        @keyframes driftUp {
+            0% { transform: translateY(105vh) rotate(0deg); }
+            100% { transform: translateY(-12vh) rotate(360deg); }
+        }
+
+        .app-layer { position: relative; z-index: 1; }
+        header {
+            background: var(--card);
+            border-bottom: 2px solid var(--border);
+            padding: 14px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .brand h1 { font-size: 1.35rem; color: var(--primary); font-weight: 800; }
+        .brand span { font-size: 0.85rem; opacity: 0.8; }
+
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+        .container { max-width: 1120px; margin: 20px auto; padding: 0 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+        .card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,0.08); }
+        .prod-img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            background: rgba(234, 88, 12, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+        }
+        .price { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin: 8px 0; }
+        .addons { margin: 8px 0; font-size: 0.9rem; }
+        .addons label { display: block; margin-bottom: 4px; cursor: pointer; }
+
+        .tracker-box {
+            background: var(--card);
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            animation: softFade 0.35s ease;
+        }
+        @keyframes softFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .soft-float { display: inline-block; font-size: 2rem; animation: gentleBob 1.8s ease-in-out infinite; }
+        @keyframes gentleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        .progress-track { width: 100%; height: 12px; background: var(--border); border-radius: 99px; overflow: hidden; margin: 12px 0; }
+        .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.45s ease; }
+
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border-top: 2px solid var(--primary);
+            padding: 13px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 80;
+        }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
+        .modal-content { background: var(--card); color: var(--text); width: 100%; max-width: 450px; border-radius: 16px; padding: 22px; max-height: 90vh; overflow-y: auto; }
+        input, textarea { width: 100%; padding: 9px; margin: 6px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+        .pay-btns { display: flex; gap: 8px; margin: 10px 0; }
+        .pay-btn { flex: 1; padding: 9px; border-radius: 8px; border: 2px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-weight: 700; }
+        .pay-btn.active { border-color: var(--primary); background: rgba(234, 88, 12, 0.14); }
+
+        #secret-btn { position: fixed; bottom: 6px; left: 6px; width: 16px; height: 16px; background: rgba(128,128,128,0.2); border: none; border-radius: 4px; cursor: pointer; z-index: 9999; }
+        .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+        .hub-card { background: var(--primary); color: #fff; padding: 14px 8px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="emoji-bg"></div>
+
+<div class="app-layer">
+    <header>
+        <div class="brand">
+            <h1 id="store-name">ماركت الكرواسون</h1>
+            <span id="store-grade">اطلب أونلاين واستلم فوراً</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span id="user-badge" style="font-size:0.85rem; opacity:0.85;"></span>
+            <button class="btn btn-outline" onclick="toggleLang()">EN / عربي</button>
+            <button class="btn btn-outline" onclick="toggleDark()">🌙 / ☀️</button>
+            <button class="btn" id="auth-btn" onclick="openAuthModal()">تسجيل الدخول</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="tracker-box" class="tracker-box">
+            <div class="soft-float">🥐</div>
+            <h3>طلبك رقم <span id="track-num">#</span></h3>
+            <p id="track-status" style="color:var(--primary); font-weight:800; font-size:1.15rem; margin-top:4px;"></p>
+            <div class="progress-track"><div class="progress-fill" id="track-progress"></div></div>
+            <p id="track-note" style="color:#16a34a; font-weight:700;"></p>
+            <div id="cancel-area" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="grid" id="products-grid"></div>
+    </div>
+
+    <div class="cart-bar">
+        <div>
+            <strong id="cart-count">0</strong> <span id="lbl-items">أصناف</span> |
+            <span id="lbl-total">الإجمالي</span>: <strong id="cart-total">0</strong> <span id="lbl-curr">ج.م</span>
+        </div>
+        <button class="btn" id="btn-checkout" onclick="openCheckout()">إتمام الطلب</button>
+    </div>
+</div>
+
+<!-- نافذة الحساب -->
+<div class="modal" id="auth-modal">
+    <div class="modal-content">
+        <h3>تسجيل الدخول</h3>
+        <input type="email" id="auth-email" placeholder="البريد الإلكتروني">
+        <input type="password" id="auth-pass" placeholder="كلمة المرور">
+        <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn" style="flex:1;" onclick="emailLogin()">دخول</button>
+            <button class="btn btn-outline" style="flex:1;" onclick="emailSignup()">حساب جديد</button>
+        </div>
+        <button class="btn" style="width:100%; margin-top:10px; background:#db4437;" onclick="googleLogin()">Google</button>
+        <button class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="logoutUser()">خروج</button>
+        <button class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeModal('auth-modal')">إغلاق</button>
+    </div>
+</div>
+
+<!-- نافذة إتمام الطلب -->
+<div class="modal" id="checkout-modal">
+    <div class="modal-content">
+        <h2>تأكيد الطلب</h2>
+        <div id="cart-items-list" style="margin:10px 0; border-bottom:1px solid var(--border); padding-bottom:8px;"></div>
+        <input type="text" id="cust-name" placeholder="الاسم">
+        <input type="tel" id="cust-phone" placeholder="رقم الموبايل">
+        <input type="email" id="cust-email" placeholder="الإيميل">
+        <textarea id="cust-notes" placeholder="ملاحظات إضافية"></textarea>
+
+        <div class="pay-btns">
+            <button type="button" class="pay-btn active" onclick="selectPay('كاش', this)">كاش</button>
+            <button type="button" class="pay-btn" onclick="selectPay('انستا باي', this)">InstaPay</button>
+            <button type="button" class="pay-btn" onclick="selectPay('تيلدا', this)">Telda</button>
+        </div>
+
+        <div id="digital-pay-info" style="display:none; background:rgba(234,88,12,0.12); padding:10px; border-radius:10px; margin-bottom:10px; font-size:0.9rem;">
+            حوّل <strong id="pay-amount">0</strong> ج.م على رقم: <strong>01509950128</strong>
+            <button type="button" class="btn" style="margin-top:8px; width:100%;" onclick="openPaymentApp()">فتح التطبيق</button>
+            <input type="text" id="pay-ref" placeholder="رقم مرجع التحويل">
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn" style="flex:1;" onclick="submitOrder()">إرسال الأوردر</button>
+            <button type="button" class="btn btn-outline" onclick="closeModal('checkout-modal')">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة الشاشات -->
+<div class="modal" id="secret-modal">
+    <div class="modal-content" style="text-align:center;">
+        <h3>لوحة الشاشات</h3>
+        <input type="password" id="secret-pass" placeholder="كود الوصول" style="text-align:center;">
+        <button type="button" class="btn" style="width:100%;" onclick="unlockHub()">فتح</button>
+
+        <div id="hub-links" class="hub-grid" style="display:none;">
+            <button type="button" class="hub-card" onclick="requestScreen('cashier.html', '8787', 'الكاشير')">الكاشير</button>
+            <button type="button" class="hub-card" onclick="requestScreen('cashd.html', '2222', 'شاشة العميل')">شاشة العميل</button>
+            <button type="button" class="hub-card" onclick="requestScreen('chef.html', '3333', 'الشيف')">الشيف</button>
+            <button type="button" class="hub-card" onclick="requestScreen('service.html', '4444', 'التسليم')">التسليم</button>
+        </div>
+
+        <div id="screen-pin-box" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
+            <p id="pin-prompt" style="font-weight:700;"></p>
+            <input type="password" id="screen-pin-input" placeholder="كود الشاشة" style="text-align:center;">
+            <button type="button" class="btn" style="width:100%;" onclick="verifyScreenPin()">دخول</button>
+        </div>
+
+        <button type="button" class="btn btn-outline" style="width:100%; margin-top:12px;" onclick="closeModal('secret-modal')">إغلاق</button>
+    </div>
+</div>
+
+<button id="secret-btn" onclick="openSecret()"></button>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, onValue, push, set, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD_sDrW_IprQuigzoL2sogLYYK98Y4b8ic",
+        authDomain: "welcome-c24d2.firebaseapp.com",
+        databaseURL: "https://welcome-c24d2-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "welcome-c24d2",
+        storageBucket: "welcome-c24d2.firebasestorage.app",
+        messagingSenderId: "421955235546",
+        appId: "1:421955235546:web:c59682482e3c77ab13bfe3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const defaultProducts = [
+        { id: "p1", nameAr: "كرواسون كلاسيك", nameEn: "Classic Croissant", price: 50, cost: 40, img: "🥐", addons: [{name:"نوتيلا", price:15}, {name:"لوتس", price:15}] },
+        { id: "p2", nameAr: "كرواسون جبنة", nameEn: "Cheese Croissant", price: 45, cost: 30, img: "🧀", addons: [{name:"شيدر", price:10}] }
+    ];
+
+    let products = [];
+    let settings = { name: "ماركت الكرواسون", grade: "اطلب أونلاين واستلم فوراً", theme: "#ea580c", bgColor: "#fff7ed", dark: false, lang: "ar", emojiBg: true, emojiChar: "🥐" };
+    let cart = [];
+    let selectedPay = "كاش";
+    let pendingTarget = null;
+    let isSubmittingOrder = false;
+
+    onAuthStateChanged(auth, (user) => {
+        document.getElementById('user-badge').innerText = user ? (user.email || "Google") : "";
+        document.getElementById('auth-btn').innerText = user ? "الحساب" : "تسجيل الدخول";
+        if(user && user.email) document.getElementById('cust-email').value = user.email;
+    });
+
+    window.emailLogin = () => signInWithEmailAndPassword(auth, authEmail(), authPass()).then(() => closeModal('auth-modal')).catch(e => alert(e.message));
+    window.emailSignup = () => createUserWithEmailAndPassword(auth, authEmail(), authPass()).then(() => closeModal('auth-modal')).catch(e => alert(e.message));
+    window.googleLogin = () => signInWithPopup(auth, new GoogleAuthProvider()).then(() => closeModal('auth-modal')).catch(e => alert(e.message));
+    window.logoutUser = () => signOut(auth).then(() => closeModal('auth-modal'));
+    const authEmail = () => document.getElementById('auth-email').value.trim();
+    const authPass = () => document.getElementById('auth-pass').value;
+
+    onValue(ref(db, 'settings'), (snap) => {
+        if(snap.exists()) settings = { ...settings, ...snap.val() };
+        applyUI();
+        renderProducts();
+    });
+
+    onValue(ref(db, 'products'), (snap) => {
+        if(snap.exists()) {
+            const val = snap.val();
+            products = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+        } else {
+            products = defaultProducts;
+            set(ref(db, 'products'), defaultProducts);
+        }
+        renderProducts();
+    });
+
+    onValue(ref(db, 'orders'), (snap) => {
+        const lastId = localStorage.getItem('my_order_firebase_id');
+        if(!lastId || !snap.exists()) return;
+        const myOrder = snap.val()[lastId];
+        if(!myOrder) return;
+
+        document.getElementById('tracker-box').style.display = 'block';
+        document.getElementById('track-num').innerText = '#' + myOrder.orderNum;
+        document.getElementById('track-status').innerText = myOrder.status;
+        document.getElementById('track-note').innerText = myOrder.chefNote ? `ملاحظة الشيف: ${myOrder.chefNote}` : '';
+
+        const progMap = { "Pending": 15, "Started Preparing": 45, "Almost Done": 78, "Done": 100, "Delivered": 100, "Cancelled": 0 };
+        document.getElementById('track-progress').style.width = (progMap[myOrder.status] ?? 15) + '%';
+
+        const cancelArea = document.getElementById('cancel-area');
+        if(myOrder.status === "Pending") {
+            cancelArea.innerHTML = `<button class="btn" style="background:#dc2626;" onclick="cancelMyOrder('${lastId}')">إلغاء الطلب</button>`;
+        } else if(myOrder.status !== "Cancelled" && myOrder.status !== "Delivered") {
+            cancelArea.innerHTML = `<p style="font-size:0.9rem; color:#d97706;">لإلغاء الطلب بعد بدء التنفيذ تواصل معنا: <strong>0109950</strong></p>`;
+        } else {
+            cancelArea.innerHTML = '';
+        }
+    });
+
+    window.cancelMyOrder = (id) => update(ref(db, `orders/${id}`), { status: "Cancelled" });
+
+    function renderFloatingEmojis() {
+        const layer = document.getElementById('emoji-bg');
+        if(!settings.emojiBg) { layer.classList.remove('active'); layer.innerHTML = ''; return; }
+        layer.classList.add('active');
+        const ch = settings.emojiChar || '🥐';
+        layer.innerHTML = Array.from({ length: 14 }, (_, i) => {
+            const left = (i * 7 + 3) % 96;
+            const dur = 8 + (i % 6) * 2;
+            const delay = -(i * 1.4);
+            return `<span class="bg-emoji" style="left:${left}%; animation-duration:${dur}s; animation-delay:${delay}s;">${ch}</span>`;
+        }).join('');
+    }
+
+    function applyUI() {
+        const isEn = settings.lang === "en";
+        document.documentElement.lang = isEn ? "en" : "ar";
+        document.documentElement.dir = isEn ? "ltr" : "rtl";
+        document.getElementById('store-name').innerText = settings.name || '';
+        document.getElementById('store-grade').innerText = settings.grade || '';
+        document.documentElement.style.setProperty('--primary', settings.theme || '#ea580c');
+        if(settings.bgColor && !settings.dark) document.documentElement.style.setProperty('--bg', settings.bgColor);
+        document.body.classList.toggle('dark', !!settings.dark);
+        document.getElementById('lbl-items').innerText = isEn ? "items" : "أصناف";
+        document.getElementById('lbl-total').innerText = isEn ? "Total" : "الإجمالي";
+        document.getElementById('lbl-curr').innerText = isEn ? "EGP" : "ج.م";
+        document.getElementById('btn-checkout').innerText = isEn ? "Checkout" : "إتمام الطلب";
+        renderFloatingEmojis();
+    }
+
+    function renderProducts() {
+        const isEn = settings.lang === "en";
+        document.getElementById('products-grid').innerHTML = products.map((p, idx) => {
+            const pName = isEn ? (p.nameEn || p.nameAr) : (p.nameAr || p.nameEn);
+            const addonsHtml = (p.addons || []).map(a =>
+                `<label><input type="checkbox" class="addon-${idx}" data-name="${a.name}" data-price="${a.price}"> ${a.name} (+${a.price})</label>`
+            ).join('');
+            const imgHtml = p.img && p.img.startsWith('http')
+                ? `<img src="${p.img}" class="prod-img" alt="${pName}">`
+                : `<div class="prod-img">${p.img || '🥐'}</div>`;
+            return `
+                <div class="card">
+                    ${imgHtml}
+                    <h3>${pName}</h3>
+                    <div class="price">${p.price} ${isEn ? 'EGP' : 'ج.م'}</div>
+                    <div class="addons">${addonsHtml}</div>
+                    <button class="btn" style="width:100%;" onclick="addToCart(${idx})">${isEn ? 'Add +' : 'إضافة +'}</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    window.addToCart = (idx) => {
+        const p = products[idx];
+        const checked = document.querySelectorAll(`.addon-${idx}:checked`);
+        let chosen = [];
+        let extra = 0;
+        checked.forEach(cb => { chosen.push(cb.dataset.name); extra += Number(cb.dataset.price); cb.checked = false; });
+        cart.push({ name: p.nameAr || p.nameEn, price: Number(p.price) + extra, cost: Number(p.cost || 0), addons: chosen });
+        updateCart();
+    };
+
+    function updateCart() {
+        const total = cart.reduce((s, i) => s + i.price, 0);
+        document.getElementById('cart-count').innerText = cart.length;
+        document.getElementById('cart-total').innerText = total;
+        document.getElementById('pay-amount').innerText = total;
+    }
+
+    window.openCheckout = () => {
+        if(!cart.length) return alert('السلة فارغة');
+        document.getElementById('cart-items-list').innerHTML = cart.map(i =>
+            `<div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>${i.name} ${i.addons.length ? '('+i.addons.join(', ')+')' : ''}</span><strong>${i.price} ج.م</strong></div>`
+        ).join('');
+        document.getElementById('checkout-modal').style.display = 'flex';
+    };
+
+    window.selectPay = (m, btn) => {
+        selectedPay = m;
+        document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('digital-pay-info').style.display = m === 'كاش' ? 'none' : 'block';
+    };
+
+    window.openPaymentApp = () => {
+        const phone = '01509950128';
+        if(selectedPay === 'انستا باي') window.open(`https://ipn.eg/S/${phone}/instapay`, '_blank');
+        else window.open(`tel:*9*7*${phone}#`, '_blank');
+    };
+
+    window.submitOrder = async () => {
+        if(isSubmittingOrder) return;
+        const name = document.getElementById('cust-name').value.trim();
+        const phone = document.getElementById('cust-phone').value.trim();
+        if(!name || !phone) return alert('أدخل الاسم ورقم الموبايل');
+
+        isSubmittingOrder = true;
+        try {
+            const counterSnap = await get(ref(db, 'orderCounter'));
+            const nextNum = (counterSnap.exists() ? Number(counterSnap.val()) : 0) + 1;
+            await set(ref(db, 'orderCounter'), nextNum);
+
+            const total = cart.reduce((s, i) => s + i.price, 0);
+            const totalCost = cart.reduce((s, i) => s + i.cost, 0);
+            const newRef = push(ref(db, 'orders'));
+            await set(newRef, {
+                orderNum: nextNum,
+                source: "Online",
+                customerName: name,
+                customerPhone: phone,
+                customerEmail: document.getElementById('cust-email').value.trim(),
+                notes: document.getElementById('cust-notes').value.trim(),
+                items: cart,
+                total,
+                totalCost,
+                paymentMethod: selectedPay,
+                paymentRef: document.getElementById('pay-ref').value.trim(),
+                status: "Pending",
+                sentToChef: false,
+                chefNote: "",
+                createdAt: Date.now()
+            });
+
+            localStorage.setItem('my_order_firebase_id', newRef.key);
+            cart = [];
+            updateCart();
+            closeModal('checkout-modal');
+            alert(`تم إرسال طلبك رقم #${nextNum}`);
+        } finally {
+            isSubmittingOrder = false;
+        }
+    };
+
+    window.toggleDark = () => { settings.dark = !settings.dark; set(ref(db, 'settings'), settings); };
+    window.toggleLang = () => { settings.lang = settings.lang === 'ar' ? 'en' : 'ar'; set(ref(db, 'settings'), settings); };
+    window.openAuthModal = () => { document.getElementById('auth-modal').style.display = 'flex'; };
+    window.openSecret = () => {
+        document.getElementById('secret-modal').style.display = 'flex';
+        document.getElementById('hub-links').style.display = 'none';
+        document.getElementById('screen-pin-box').style.display = 'none';
+        document.getElementById('secret-pass').value = '';
+    };
+    window.unlockHub = () => {
+        if(document.getElementById('secret-pass').value === '989897') document.getElementById('hub-links').style.display = 'grid';
+        else alert('كود غير صحيح');
+    };
+    window.requestScreen = (url, pin, label) => {
+        pendingTarget = { url, pin };
+        document.getElementById('screen-pin-box').style.display = 'block';
+        document.getElementById('pin-prompt').innerText = `أدخل كود شاشة ${label}:`;
+        document.getElementById('screen-pin-input').value = '';
+    };
+    window.verifyScreenPin = () => {
+        if(!pendingTarget) return;
+        if(document.getElementById('screen-pin-input').value === pendingTarget.pin) {
+            sessionStorage.setItem('authorized_' + pendingTarget.url, 'true');
+            window.location.href = pendingTarget.url;
+        } else alert('كود الشاشة غير صحيح');
+    };
+    window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+</script>
+</body>
+</html>
