@@ -15,6 +15,7 @@
             --border: #fed7aa;
             --success: #16a34a;
             --danger: #dc2626;
+            --amber: #d97706;
         }
         body.dark {
             --bg: #120d0a;
@@ -25,15 +26,6 @@
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
         body { background: var(--bg); color: var(--text); min-height: 100vh; position: relative; overflow-x: hidden; }
 
-        #emoji-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: none; }
-        #emoji-bg.active { display: block; }
-        .floating-emoji { position: absolute; font-size: 2rem; opacity: 0.14; animation: floatUp linear infinite; }
-        @keyframes floatUp {
-            0% { transform: translateY(105vh) rotate(0deg); }
-            100% { transform: translateY(-12vh) rotate(360deg); }
-        }
-
-        .app-layer { position: relative; z-index: 1; }
         .topbar {
             background: var(--card);
             border-bottom: 2px solid var(--border);
@@ -57,7 +49,7 @@
         .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
         .btn {
-            padding: 9px 15px;
+            padding: 9px 14px;
             border: none;
             border-radius: 10px;
             background: var(--primary);
@@ -71,25 +63,14 @@
         .btn:hover { background: var(--primary-hover); }
         .btn-success { background: var(--success); }
         .btn-danger { background: var(--danger); }
-        .btn-whatsapp { background: #25d366; color: #fff; }
+        .btn-amber { background: var(--amber); color: #fff; }
         .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-
-        #alarm-banner {
-            display: none;
-            background: #dc2626;
-            color: #fff;
-            padding: 12px 20px;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            font-weight: 800;
-        }
 
         .section { display: none; padding: 18px; }
         .section.active { display: block; }
 
-        .pos-layout { display: grid; grid-template-columns: 1fr 375px; gap: 18px; align-items: start; }
-        @media (max-width: 900px) { .pos-layout { grid-template-columns: 1fr; } }
+        .pos-layout { display: grid; grid-template-columns: 1fr 390px; gap: 18px; align-items: start; }
+        @media (max-width: 920px) { .pos-layout { grid-template-columns: 1fr; } }
 
         .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
         .prod-tile {
@@ -147,7 +128,7 @@
         }
         .addon-mini-box input { margin: 0; }
 
-        .cart-list { max-height: 300px; overflow-y: auto; margin: 12px 0; }
+        .cart-list { max-height: 290px; overflow-y: auto; margin: 12px 0; }
         .cart-row {
             border-bottom: 1px solid var(--border);
             padding: 8px 0;
@@ -167,10 +148,11 @@
         }
 
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; justify-content: center; align-items: center; padding: 16px; }
-        .modal-box { background: var(--card); color: var(--text); width: 100%; max-width: 490px; border-radius: 16px; padding: 22px; max-height: 92vh; overflow-y: auto; }
-        .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-        .method-btn { padding: 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer; }
+        .modal-box { background: var(--card); color: var(--text); width: 100%; max-width: 510px; border-radius: 16px; padding: 22px; max-height: 92vh; overflow-y: auto; }
+        .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+        .method-btn { padding: 11px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-weight: 900; cursor: pointer; }
         .method-btn.active { border-color: var(--primary); background: rgba(234, 88, 12, 0.14); }
+        .qr-preview-img { width: 210px; height: 210px; object-fit: contain; border-radius: 12px; border: 2px solid var(--border); background: #fff; margin: 8px auto; display: block; }
         .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
         .num-btn { padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer; }
 
@@ -199,157 +181,165 @@
 </head>
 <body>
 
-<div id="emoji-bg"></div>
-
 <div id="lock-screen">
     <h2>دخول الكاشير</h2>
     <input type="password" id="pin-input" placeholder="أدخل كود الدخول" style="max-width:250px; text-align:center; color:#1c1917; background:#fff;">
     <button type="button" class="btn" style="margin-top:10px;" onclick="unlockCashier()">دخول</button>
 </div>
 
-<div class="app-layer">
-    <div id="alarm-banner">
-        <span>تنبيه: وصل أوردر جديد من المتجر!</span>
-        <button type="button" class="btn" style="background:#fff; color:#dc2626;" onclick="stopAlarm()">إيقاف الصوت</button>
+<div class="topbar">
+    <div class="nav-group">
+        <button type="button" class="tab-btn active" onclick="showTab('pos-tab', this)">POS الكاشير</button>
+        <button type="button" class="tab-btn" onclick="showTab('paused-tab', this)">Paused Orders (<span id="paused-count">0</span>)</button>
+        <button type="button" class="tab-btn" onclick="showTab('incoming-tab', this)">الطلبات الواردة</button>
+        <button type="button" class="tab-btn" onclick="showTab('users-tab', this)">المستخدمين</button>
+        <button type="button" class="tab-btn" onclick="showTab('settings-tab', this)">الإعدادات والمنتجات</button>
     </div>
-
-    <div class="topbar">
-        <div class="nav-group">
-            <button type="button" class="tab-btn active" onclick="showTab('pos-tab', this)">POS الكاشير</button>
-            <button type="button" class="tab-btn" onclick="showTab('incoming-tab', this)">الطلبات الواردة</button>
-            <button type="button" class="tab-btn" onclick="showTab('analytics-tab', this)">التحليلات والأرباح</button>
-            <button type="button" class="tab-btn" onclick="showTab('users-tab', this)">المستخدمين</button>
-            <button type="button" class="tab-btn" onclick="showTab('settings-tab', this)">الإعدادات والمنتجات</button>
-        </div>
-        <div class="nav-group">
-            <span id="active-staff-label" style="font-weight:800; color:var(--primary);"></span>
-            <button type="button" class="btn btn-outline" onclick="toggleLang()">EN / عربي</button>
-            <button type="button" class="btn btn-danger" onclick="resetCounter()">ابدأ الترتيب من الأول</button>
-        </div>
+    <div class="nav-group">
+        <span id="active-staff-label" style="font-weight:800; color:var(--primary);"></span>
+        <button type="button" class="btn btn-outline" onclick="toggleLang()">EN / عربي</button>
+        <button type="button" class="btn btn-danger" onclick="resetCounter()">ابدأ الترتيب من 1</button>
     </div>
+</div>
 
-    <!-- POS -->
-    <div id="pos-tab" class="section active">
-        <div class="pos-layout">
-            <div>
-                <h2 style="margin-bottom:10px;">المنتجات</h2>
-                <div class="products-grid" id="pos-grid"></div>
+<!-- POS -->
+<div id="pos-tab" class="section active">
+    <div class="pos-layout">
+        <div>
+            <h2 style="margin-bottom:10px;">المنتجات</h2>
+            <div class="products-grid" id="pos-grid"></div>
 
-                <div class="addons-panel">
-                    <strong>الإضافات (Add-ons):</strong>
-                    <div class="addons-chips" id="pos-addons-chips"></div>
-                </div>
-
-                <div id="last-receipt-box" class="card" style="display:none; border-color:var(--success);"></div>
-            </div>
-
-            <div class="cart-panel">
-                <div>
-                    <h3>السلة (Cart)</h3>
-                    <div class="cart-list" id="cart-list">
-                        <p style="opacity:0.65; text-align:center; padding:30px 0;">لم يتم اختيار منتجات بعد</p>
-                    </div>
-                </div>
-                <div>
-                    <div class="total-line">
-                        <span>الإجمالي:</span>
-                        <span id="cart-total-val" style="color:var(--primary);">0 ج.م</span>
-                    </div>
-                    <div style="display:flex; gap:8px;">
-                        <button type="button" class="btn btn-success" style="flex:1;" onclick="openCheckoutModal()">Go to Cart / Checkout</button>
-                        <button type="button" class="btn btn-outline" onclick="clearCart()">مسح</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- الطلبات الواردة -->
-    <div id="incoming-tab" class="section">
-        <h2>الطلبات الواردة</h2>
-        <div id="incoming-list" style="margin-top:12px;"></div>
-    </div>
-
-    <!-- التحليلات -->
-    <div id="analytics-tab" class="section">
-        <h2>التحليلات والأرباح</h2>
-        <div class="card">
-            <p>إجمالي المبيعات: <strong id="an-rev">0 ج.م</strong> | التكلفة: <strong id="an-cost">0 ج.م</strong> | صافي الربح: <strong id="an-profit">0 ج.م</strong> | عدد الطلبات: <strong id="an-count">0</strong></p>
-            <input type="number" id="an-capital" placeholder="إجمالي رأس المال المدفوع" oninput="renderAnalytics()">
-            <p id="an-capital-res" style="font-weight:700; margin-top:6px;"></p>
-        </div>
-        <div class="card" id="an-items"></div>
-    </div>
-
-    <!-- المستخدمين -->
-    <div id="users-tab" class="section">
-        <div class="card">
-            <h3>إضافة مستخدم جديد</h3>
-            <input type="text" id="u-name" placeholder="اسم المستخدم (مثال: علي)">
-            <input type="text" id="u-pin" placeholder="كود المستخدم (مثال: 1)">
-            <button type="button" class="btn btn-success" onclick="addStaffUser()">إضافة المستخدم</button>
-        </div>
-        <div class="card">
-            <h3>قائمة المستخدمين</h3>
-            <div id="users-list"></div>
-        </div>
-    </div>
-
-    <!-- الإعدادات والمنتجات -->
-    <div id="settings-tab" class="section">
-        <div class="card">
-            <h3>إعدادات الشكل والألوان والخلفية</h3>
-            <input type="text" id="set-name" placeholder="اسم المتجر">
-            <input type="text" id="set-grade" placeholder="وصف المتجر">
-            <label>اللون الأساسي: <input type="color" id="set-color"></label>
-            <label style="margin-right:10px;">لون الخلفية: <input type="color" id="set-bg-color"></label>
-            <label style="margin-right:10px;"><input type="checkbox" id="set-dark"> Dark Mode</label>
-            <br>
-            <label style="display:block; margin-top:8px;"><input type="checkbox" id="set-emoji-bg"> تفعيل خلفية الإيموجيز المتحركة</label>
-            <input type="text" id="set-emoji-char" placeholder="إيموجي الخلفية (مثال: 🥐)">
-            <button type="button" class="btn" style="margin-top:8px;" onclick="saveSettings()">حفظ الإعدادات</button>
-        </div>
-
-        <div class="card">
-            <h3>إضافة منتج جديد</h3>
-            <input type="text" id="new-name" placeholder="اسم المنتج (مرة واحدة فقط - يترجم تلقائياً)">
-            <input type="text" id="new-cat" placeholder="القسم (مثال: مخبوزات أو مشروبات)">
-            <input type="number" id="new-cost" placeholder="التكلفة">
-            <input type="number" id="new-price" placeholder="سعر البيع">
-            <label style="display:block; font-size:0.88rem; font-weight:700; margin-top:6px;">اختر صورة من جهازك أو اكتب إيموجي/رابط:</label>
-            <input type="file" id="new-img-file" accept="image/*" onchange="handleFileImg(event)">
-            <input type="text" id="new-img" placeholder="إيموجي أو رابط صورة (اختياري)">
-
-            <div style="margin-top:8px;">
+            <div class="addons-panel">
                 <strong>الإضافات (Add-ons):</strong>
-                <button type="button" class="btn btn-outline" style="margin-right:8px;" onclick="addAddonBox()">+ Add-on</button>
-                <div id="addon-builder-list" class="addon-builder-list"></div>
+                <div class="addons-chips" id="pos-addons-chips"></div>
             </div>
 
-            <button type="button" class="btn btn-success" style="margin-top:8px;" onclick="addProduct()">إضافة المنتج</button>
+            <div id="last-receipt-box" class="card" style="display:none; border-color:var(--success);"></div>
         </div>
 
-        <div class="card">
-            <h3>المنتجات الحالية</h3>
-            <div id="manage-list"></div>
+        <div class="cart-panel">
+            <div>
+                <h3>السلة (Cart)</h3>
+                <div class="cart-list" id="cart-list">
+                    <p style="opacity:0.65; text-align:center; padding:30px 0;">لم يتم اختيار منتجات بعد</p>
+                </div>
+            </div>
+            <div>
+                <div class="total-line">
+                    <span>الإجمالي:</span>
+                    <span id="cart-total-val" style="color:var(--primary);">0 ج.م</span>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-success" style="flex:1;" onclick="openCheckoutModal()">Checkout</button>
+                    <button type="button" class="btn btn-amber" onclick="pauseCurrentOrder()">Pause Order</button>
+                    <button type="button" class="btn btn-outline" onclick="clearCart()">مسح</button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- شاشة Checkout -->
-<div class="modal" id="checkout-modal">
-    <div class="modal-box">
-        <h2>Checkout Screen</h2>
-        <p style="margin-top:4px; font-weight:700;">المطلوب دفعه: <span id="chk-total" style="color:var(--primary); font-size:1.2rem;">0 ج.م</span></p>
-        <input type="text" id="chk-name" placeholder="اسم العميل">
-        <input type="tel" id="chk-phone" placeholder="رقم العميل">
+<!-- الطلبات المعلقة Paused Orders -->
+<div id="paused-tab" class="section">
+    <h2>Paused Orders (طلبات بانتظار وصول التحويل)</h2>
+    <div id="paused-list" style="margin-top:12px;"></div>
+</div>
 
-        <div class="method-grid">
-            <button type="button" class="method-btn active" id="m-cash" onclick="chooseMethod('كاش')">كاش</button>
-            <button type="button" class="method-btn" id="m-insta" onclick="chooseMethod('إنستا باي')">إنستا باي</button>
-            <button type="button" class="method-btn" id="m-telda" onclick="chooseMethod('تيلدا')">تيلدا</button>
+<!-- الطلبات الواردة -->
+<div id="incoming-tab" class="section">
+    <h2>الطلبات الواردة</h2>
+    <div id="incoming-list" style="margin-top:12px;"></div>
+</div>
+
+<!-- المستخدمين -->
+<div id="users-tab" class="section">
+    <div class="card">
+        <h3>إضافة مستخدم جديد</h3>
+        <input type="text" id="u-name" placeholder="اسم المستخدم (مثال: علي)">
+        <input type="text" id="u-pin" placeholder="كود المستخدم (مثال: 1)">
+        <button type="button" class="btn btn-success" onclick="addStaffUser()">إضافة المستخدم</button>
+    </div>
+    <div class="card">
+        <h3>قائمة المستخدمين</h3>
+        <div id="users-list"></div>
+    </div>
+</div>
+
+<!-- الإعدادات والمنتجات -->
+<div id="settings-tab" class="section">
+    <div class="card">
+        <h3>إعدادات المتجر</h3>
+        <input type="text" id="set-name" placeholder="اسم المتجر">
+        <input type="text" id="set-grade" placeholder="وصف المتجر">
+        <label>اللون الأساسي: <input type="color" id="set-color"></label>
+        <label style="margin-right:10px;"><input type="checkbox" id="set-dark"> Dark Mode</label>
+        <br>
+        <button type="button" class="btn" style="margin-top:8px;" onclick="saveSettings()">حفظ الإعدادات</button>
+    </div>
+
+    <div class="card">
+        <h3>إضافة منتج جديد</h3>
+        <input type="text" id="new-name" placeholder="اسم المنتج (يترجم تلقائياً عند تغيير اللغة)">
+        <input type="text" id="new-cat" placeholder="القسم">
+        <input type="number" id="new-cost" placeholder="التكلفة">
+        <input type="number" id="new-price" placeholder="سعر البيع">
+        <input type="file" id="new-img-file" accept="image/*" onchange="handleFileImg(event)">
+        <input type="text" id="new-img" placeholder="إيموجي أو رابط صورة (اختياري)">
+
+        <div style="margin-top:8px;">
+            <strong>الإضافات (Add-ons):</strong>
+            <button type="button" class="btn btn-outline" style="margin-right:8px;" onclick="addAddonBox()">+ Add-on</button>
+            <div id="addon-builder-list" class="addon-builder-list"></div>
         </div>
 
+        <button type="button" class="btn btn-success" style="margin-top:8px;" onclick="addProduct()">إضافة المنتج</button>
+    </div>
+
+    <div class="card">
+        <h3>المنتجات الحالية</h3>
+        <div id="manage-list"></div>
+    </div>
+</div>
+
+<!-- نافذة Checkout -->
+<div class="modal" id="checkout-modal">
+    <div class="modal-box">
+        <h2>Checkout</h2>
+        <div style="text-align:center; background:rgba(234,88,12,0.1); border:1px solid var(--border); padding:12px; border-radius:12px; margin:10px 0;">
+            <div style="font-size:0.9rem; opacity:0.8;">المبلغ المطلوب</div>
+            <div id="chk-total" style="font-size:2rem; font-weight:900; color:var(--primary);">0 جنيه مصري</div>
+        </div>
+
+        <input type="text" id="chk-name" placeholder="اسم العميل (اختياري)">
+        <input type="tel" id="chk-phone" placeholder="رقم الموبايل (اختياري)">
+
+        <div class="method-grid">
+            <button type="button" class="method-btn" id="m-tilda" onclick="chooseMethod('تيلدا')">تيلدا</button>
+            <button type="button" class="method-btn" id="m-insta" onclick="chooseMethod('إنستا باي')">إنستا باي</button>
+            <button type="button" class="method-btn active" id="m-cash" onclick="chooseMethod('كاش')">كاش</button>
+        </div>
+
+        <!-- عرض QR تيلدا -->
+        <div id="tilda-box" style="display:none; text-align:center; background:var(--bg); border:1px solid var(--border); padding:12px; border-radius:12px; margin:10px 0;">
+            <p style="font-weight:800;">امسح كود QR للدفع عبر تيلدا — يتم عرضه أيضاً على شاشة العميل</p>
+            <img src="tilda.jpeg" onerror="this.onerror=null; this.src='138717.jpg';" alt="Tilda QR" class="qr-preview-img">
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" class="btn btn-amber" style="flex:1;" onclick="pauseCurrentOrderFromModal()">Pause Until Money Arrives</button>
+                <button type="button" class="btn btn-success" style="flex:1;" onclick="completeCheckout()">تم وصول التحويل</button>
+            </div>
+        </div>
+
+        <!-- عرض QR إنستا باي -->
+        <div id="insta-box" style="display:none; text-align:center; background:var(--bg); border:1px solid var(--border); padding:12px; border-radius:12px; margin:10px 0;">
+            <p style="font-weight:800;">امسح كود QR للدفع عبر إنستا باي — يتم عرضه أيضاً على شاشة العميل</p>
+            <img src="Instapay.jpeg" onerror="this.onerror=null; this.src='138721.jpg';" alt="InstaPay QR" class="qr-preview-img">
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" class="btn btn-amber" style="flex:1;" onclick="pauseCurrentOrderFromModal()">Pause Until Money Arrives</button>
+                <button type="button" class="btn btn-success" style="flex:1;" onclick="completeCheckout()">تم وصول التحويل</button>
+            </div>
+        </div>
+
+        <!-- حساب الكاش -->
         <div id="cash-box">
             <label>المبلغ المستلم كاش:</label>
             <input type="number" id="cash-received-input" value="0" oninput="recalcCash()">
@@ -373,22 +363,11 @@
                 <button type="button" class="num-btn" onclick="clearCashInput()">مسح</button>
                 <button type="button" class="num-btn" onclick="exactCash()">بالضبط</button>
             </div>
-            <div id="cash-change-display" style="font-size:1.1rem; font-weight:800; color:var(--success); margin:8px 0;">الباقي: 0 ج.م</div>
+            <div id="cash-change-display" style="font-size:1.1rem; font-weight:800; color:var(--success); margin:8px 0;">الباقي: 0 جنيه مصري</div>
+            <button type="button" class="btn btn-success" style="width:100%;" onclick="completeCheckout()">تأكيد وإتمام الطلب</button>
         </div>
 
-        <div id="transfer-box" style="display:none; background:rgba(234,88,12,0.1); padding:12px; border-radius:10px; margin:10px 0;">
-            <p>رقم التحويل: <strong>01509950128</strong></p>
-            <p>المبلغ المطلوب: <strong id="transfer-amt">0 ج.م</strong></p>
-            <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer;">
-                <input type="checkbox" id="transfer-confirmed" style="width:auto;">
-                <span>تأكيد وصول المبلغ بالكامل</span>
-            </label>
-        </div>
-
-        <div style="display:flex; gap:8px; margin-top:14px;">
-            <button type="button" class="btn btn-success" style="flex:1;" onclick="completeCheckout()">تأكيد وإتمام الطلب</button>
-            <button type="button" class="btn btn-outline" onclick="closeCheckoutModal()">رجوع</button>
-        </div>
+        <button type="button" class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="closeCheckoutModal()">رجوع</button>
     </div>
 </div>
 
@@ -409,12 +388,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const dictArToEn = {
-        "كرواسون": "Croissant", "جبنة": "Cheese", "نوتيلا": "Nutella",
-        "لوتس": "Lotus", "قهوة": "Coffee", "عصير": "Juice", "شاي": "Tea"
-    };
+    const dictArToEn = { "كرواسون": "Croissant", "جبنة": "Cheese", "نوتيلا": "Nutella", "لوتس": "Lotus", "قهوة": "Coffee", "عصير": "Juice" };
     const dictEnToAr = Object.fromEntries(Object.entries(dictArToEn).map(([ar, en]) => [en.toLowerCase(), ar]));
-
     function autoTranslate(name, targetLang) {
         if(!name) return "";
         return name.split(/\s+/).map(w => targetLang === "en" ? (dictArToEn[w] || w) : (dictEnToAr[w.toLowerCase()] || w)).join(" ");
@@ -424,27 +399,30 @@
     let staffUsers = [];
     let currentStaffName = sessionStorage.getItem("staff_user_name") || "";
     let uploadedImg = "";
-
-    function cacheCashier() {
-        localStorage.setItem("app_products", JSON.stringify(products));
-        localStorage.setItem("app_users", JSON.stringify(staffUsers));
-        localStorage.setItem("app_settings", JSON.stringify(settings));
-    }
-
     let products = [];
+    let pausedOrders = [];
     let ordersMap = {};
-    let settings = { name: "", grade: "", theme: "#ea580c", bgColor: "#fff7ed", dark: false, lang: "ar", emojiBg: true, emojiChar: "🥐" };
+    let settings = { name: "", grade: "", theme: "#ea580c", dark: false, lang: "ar" };
     let cart = [];
     let selectedCartIndex = null;
     let payMethod = "كاش";
 
+    function saveLocal() {
+        localStorage.setItem("pos_products_v4", JSON.stringify(products));
+        localStorage.setItem("pos_users_v4", JSON.stringify(staffUsers));
+        localStorage.setItem("pos_paused_v4", JSON.stringify(pausedOrders));
+        localStorage.setItem("pos_settings_v4", JSON.stringify(settings));
+    }
+
     try {
-        const cp = JSON.parse(localStorage.getItem("app_products"));
-        const cu = JSON.parse(localStorage.getItem("app_users"));
-        const cs = JSON.parse(localStorage.getItem("app_settings"));
-        if(Array.isArray(cp)) products = cp;
-        if(Array.isArray(cu)) staffUsers = cu;
-        if(cs) settings = { ...settings, ...cs };
+        const p = JSON.parse(localStorage.getItem("pos_products_v4"));
+        const u = JSON.parse(localStorage.getItem("pos_users_v4"));
+        const pz = JSON.parse(localStorage.getItem("pos_paused_v4"));
+        const st = JSON.parse(localStorage.getItem("pos_settings_v4"));
+        if(Array.isArray(p)) products = p;
+        if(Array.isArray(u)) staffUsers = u;
+        if(Array.isArray(pz)) pausedOrders = pz;
+        if(st) settings = { ...settings, ...st };
     } catch (e) {}
 
     if(sessionStorage.getItem("authorized_cashier.html") === "true") {
@@ -455,16 +433,47 @@
     onValue(ref(db, "staffUsers"), (snap) => {
         if(snap.exists()) {
             staffUsers = Array.isArray(snap.val()) ? snap.val().filter(Boolean) : Object.values(snap.val());
-            cacheCashier();
+            saveLocal();
         }
         renderUsersList();
     });
 
+    onValue(ref(db, "products"), (snap) => {
+        if(snap.exists()) {
+            products = Array.isArray(snap.val()) ? snap.val().filter(Boolean) : Object.values(snap.val());
+            saveLocal();
+        }
+        renderPosProducts();
+        renderAddonsBar();
+        renderManageProducts();
+    });
+
+    onValue(ref(db, "pausedOrders"), (snap) => {
+        if(snap.exists()) {
+            pausedOrders = Array.isArray(snap.val()) ? snap.val().filter(Boolean) : Object.values(snap.val());
+            saveLocal();
+        }
+        renderPausedOrders();
+    });
+
+    onValue(ref(db, "settings"), (snap) => {
+        if(snap.exists()) {
+            settings = { ...settings, ...snap.val() };
+            saveLocal();
+        }
+        applySettings();
+    });
+
+    onValue(ref(db, "orders"), (snap) => {
+        ordersMap = snap.exists() ? snap.val() : {};
+        renderIncomingOrders();
+    });
+
     window.unlockCashier = () => {
         const entered = document.getElementById("pin-input").value.trim();
-        const matchedUser = staffUsers.find(u => String(u.pin) === entered);
-        if(matchedUser || entered === SCREEN_ACCESS_CODE) {
-            currentStaffName = matchedUser ? matchedUser.name : "Cashier";
+        const matched = staffUsers.find(u => String(u.pin) === entered);
+        if(matched || entered === SCREEN_ACCESS_CODE) {
+            currentStaffName = matched ? matched.name : "Cashier";
             sessionStorage.setItem("authorized_cashier.html", "true");
             sessionStorage.setItem("staff_user_name", currentStaffName);
             document.getElementById("active-staff-label").innerText = `المستخدم: ${currentStaffName}`;
@@ -479,17 +488,16 @@
         const pin = document.getElementById("u-pin").value.trim();
         if(!name || !pin) return alert("أدخل اسم المستخدم والكود");
         staffUsers = [...staffUsers, { id: "u_" + Date.now(), name, pin }];
-        cacheCashier();
+        saveLocal();
         renderUsersList();
         await set(ref(db, "staffUsers"), staffUsers).catch(() => {});
         document.getElementById("u-name").value = "";
         document.getElementById("u-pin").value = "";
-        alert("تمت إضافة المستخدم");
     };
 
-    window.deleteStaffUser = async (idx) => {
-        staffUsers = staffUsers.filter((_, i) => i !== idx);
-        cacheCashier();
+    window.deleteStaffUser = async (i) => {
+        staffUsers = staffUsers.filter((_, idx) => idx !== i);
+        saveLocal();
         renderUsersList();
         await set(ref(db, "staffUsers"), staffUsers).catch(() => {});
     };
@@ -503,96 +511,13 @@
         `).join("") || "<p>لا يوجد مستخدمون مضافون بعد.</p>";
     }
 
-    let alarmInterval = null;
-    let audioCtx = null;
-    let knownOnlineIds = new Set();
-    let initializedOrders = false;
-
-    function playBuzzBeep() {
-        try {
-            if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(920, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.22);
-        } catch (e) {}
-    }
-
-    function startAlarm() {
-        document.getElementById("alarm-banner").style.display = "flex";
-        if(alarmInterval) return;
-        playBuzzBeep();
-        alarmInterval = setInterval(playBuzzBeep, 420);
-    }
-
-    window.stopAlarm = () => {
-        document.getElementById("alarm-banner").style.display = "none";
-        if(alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
-    };
-
-    onValue(ref(db, "settings"), (snap) => {
-        if(snap.exists()) {
-            settings = { ...settings, ...snap.val() };
-            cacheCashier();
-        }
-        applySettings();
-    });
-
-    onValue(ref(db, "products"), (snap) => {
-        if(snap.exists()) {
-            products = Array.isArray(snap.val()) ? snap.val().filter(Boolean) : Object.values(snap.val());
-            cacheCashier();
-        }
-        renderPosProducts();
-        renderAddonsBar();
-        renderManageProducts();
-    });
-
-    onValue(ref(db, "orders"), (snap) => {
-        ordersMap = snap.exists() ? snap.val() : {};
-        const entries = Object.entries(ordersMap);
-        if(!initializedOrders) {
-            entries.forEach(([k, o]) => { if(o.source === "Online") knownOnlineIds.add(k); });
-            initializedOrders = true;
-        } else {
-            entries.forEach(([k, o]) => {
-                if(o.source === "Online" && o.status === "Pending" && !knownOnlineIds.has(k)) {
-                    knownOnlineIds.add(k);
-                    startAlarm();
-                }
-            });
-        }
-        renderIncomingOrders();
-        renderAnalytics();
-    });
-
-    function renderFloatingEmojis() {
-        const layer = document.getElementById("emoji-bg");
-        if(!settings.emojiBg) { layer.classList.remove("active"); layer.innerHTML = ""; return; }
-        layer.classList.add("active");
-        const ch = settings.emojiChar || "🥐";
-        layer.innerHTML = Array.from({ length: 14 }, (_, i) =>
-            `<span class="floating-emoji" style="left:${(i*7+3)%96}%; animation-duration:${8+(i%6)*2}s; animation-delay:${-(i*1.4)}s;">${ch}</span>`
-        ).join("");
-    }
-
     function applySettings() {
         document.documentElement.style.setProperty("--primary", settings.theme || "#ea580c");
-        if(settings.bgColor && !settings.dark) document.documentElement.style.setProperty("--bg", settings.bgColor);
         document.body.classList.toggle("dark", !!settings.dark);
         document.getElementById("set-name").value = settings.name || "";
         document.getElementById("set-grade").value = settings.grade || "";
         document.getElementById("set-color").value = settings.theme || "#ea580c";
-        document.getElementById("set-bg-color").value = settings.bgColor || "#fff7ed";
         document.getElementById("set-dark").checked = !!settings.dark;
-        document.getElementById("set-emoji-bg").checked = !!settings.emojiBg;
-        document.getElementById("set-emoji-char").value = settings.emojiChar || "🥐";
-        renderFloatingEmojis();
         renderPosProducts();
     }
 
@@ -600,11 +525,8 @@
         settings.name = document.getElementById("set-name").value;
         settings.grade = document.getElementById("set-grade").value;
         settings.theme = document.getElementById("set-color").value;
-        settings.bgColor = document.getElementById("set-bg-color").value;
         settings.dark = document.getElementById("set-dark").checked;
-        settings.emojiBg = document.getElementById("set-emoji-bg").checked;
-        settings.emojiChar = document.getElementById("set-emoji-char").value.trim() || "🥐";
-        cacheCashier();
+        saveLocal();
         applySettings();
         await set(ref(db, "settings"), settings).catch(() => {});
         alert("تم حفظ الإعدادات");
@@ -612,7 +534,7 @@
 
     window.toggleLang = async () => {
         settings.lang = settings.lang === "ar" ? "en" : "ar";
-        cacheCashier();
+        saveLocal();
         renderPosProducts();
         await set(ref(db, "settings"), settings).catch(() => {});
     };
@@ -644,50 +566,42 @@
         list.appendChild(row);
     };
 
-    function collectAddonBoxes() {
-        const out = [];
-        document.querySelectorAll("#addon-builder-list .addon-mini-box").forEach(r => {
-            const name = r.querySelector(".addon-name-inp").value.trim();
-            const price = Number(r.querySelector(".addon-price-inp").value) || 0;
-            if(name) out.push({ name, price });
-        });
-        return out;
-    }
-
     window.addProduct = async () => {
         const name = document.getElementById("new-name").value.trim();
         const category = document.getElementById("new-cat").value.trim() || "general";
         const cost = Number(document.getElementById("new-cost").value) || 0;
         const price = Number(document.getElementById("new-price").value) || 0;
         const img = uploadedImg || document.getElementById("new-img").value.trim() || "🥐";
-        const addons = collectAddonBoxes();
-
+        const addons = [];
+        document.querySelectorAll("#addon-builder-list .addon-mini-box").forEach(r => {
+            const aName = r.querySelector(".addon-name-inp").value.trim();
+            const aPrice = Number(r.querySelector(".addon-price-inp").value) || 0;
+            if(aName) addons.push({ name: aName, price: aPrice });
+        });
         if(!name || !price) return alert("أدخل اسم المنتج وسعر البيع");
         products = [...products, { id: "p_" + Date.now(), name, category, cost, price, img, addons }];
         uploadedImg = "";
         ["new-name","new-cat","new-cost","new-price","new-img","new-img-file"].forEach(id => document.getElementById(id).value = "");
         document.getElementById("addon-builder-list").innerHTML = "";
-
-        cacheCashier();
+        saveLocal();
         renderPosProducts();
         renderAddonsBar();
         renderManageProducts();
         await set(ref(db, "products"), products).catch(() => {});
-        alert("تمت إضافة المنتج");
     };
 
     function renderManageProducts() {
         document.getElementById("manage-list").innerHTML = products.map((p, i) => `
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid var(--border);">
-                <span><strong>${p.name}</strong> (${p.category || "general"}) — تكلفة: ${p.cost} | بيع: ${p.price} ${(p.addons && p.addons.length) ? '| إضافات: ' + p.addons.map(a=>`${a.name} (+${a.price})`).join('، ') : ''}</span>
+                <span><strong>${p.name}</strong> — بيع: ${p.price} جنيه مصري</span>
                 <button type="button" class="btn btn-danger" onclick="deleteProduct(${i})">حذف</button>
             </div>
-        `).join("") || "<p>لا توجد منتجات حالياً.</p>";
+        `).join("") || "<p>لا توجد منتجات.</p>";
     }
 
     window.deleteProduct = async (i) => {
         products = products.filter((_, idx) => idx !== i);
-        cacheCashier();
+        saveLocal();
         renderPosProducts();
         renderAddonsBar();
         renderManageProducts();
@@ -697,7 +611,7 @@
     function renderPosProducts() {
         const isEn = settings.lang === "en";
         document.getElementById("pos-grid").innerHTML = products.map((p, idx) => {
-            const label = autoTranslate(p.name || p.nameAr || "", isEn ? "en" : "ar");
+            const label = autoTranslate(p.name, isEn ? "en" : "ar");
             const media = p.img && (p.img.startsWith("http") || p.img.startsWith("data:image"))
                 ? `<img src="${p.img}" class="prod-thumb" alt="${label}">`
                 : `<div class="prod-thumb">${p.img || "🥐"}</div>`;
@@ -705,26 +619,25 @@
                 <div class="prod-tile" onclick="selectProductToCart(${idx})">
                     ${media}
                     <div style="font-weight:800;">${label}</div>
-                    <div style="color:var(--primary); font-weight:800;">${p.price} ج.م</div>
+                    <div style="color:var(--primary); font-weight:800;">${p.price} جنيه مصري</div>
                 </div>
             `;
-        }).join("") || "<p>أضف منتجات من تبويب الإعدادات والمنتجات.</p>";
+        }).join("") || "<p>أضف منتجات من الإعدادات والمنتجات.</p>";
     }
 
     function renderAddonsBar() {
         const map = new Map();
         products.forEach(p => (p.addons || []).forEach(a => map.set(a.name, Number(a.price || 0))));
-        const list = [...map.entries()].map(([name, price]) => ({ name, price }));
-        document.getElementById("pos-addons-chips").innerHTML = list.map(a => `
-            <button type="button" class="addon-chip" onclick="applyAddon('${a.name.replace(/'/g, "\\'")}', ${a.price})">
-                + ${a.name} (${a.price} ج.م)
+        document.getElementById("pos-addons-chips").innerHTML = [...map.entries()].map(([name, price]) => `
+            <button type="button" class="addon-chip" onclick="applyAddon('${name.replace(/'/g, "\\'")}', ${price})">
+                + ${name} (${price})
             </button>
-        `).join("") || "<span style='opacity:0.7;'>أضف إضافات مع المنتج لتظهر هنا.</span>";
+        `).join("") || "<span style='opacity:0.7;'>لا توجد إضافات مضافة بعد.</span>";
     }
 
     window.selectProductToCart = (idx) => {
         const p = products[idx];
-        cart.push({ name: p.name || p.nameAr, basePrice: Number(p.price) || 0, cost: Number(p.cost) || 0, addons: [] });
+        cart.push({ name: p.name, basePrice: Number(p.price) || 0, cost: Number(p.cost) || 0, addons: [] });
         selectedCartIndex = cart.length - 1;
         renderCart();
     };
@@ -736,13 +649,13 @@
         renderCart();
     };
 
-    window.selectCartRow = (idx) => { selectedCartIndex = idx; renderCart(); };
     window.removeCartRow = (idx, e) => {
         e.stopPropagation();
         cart.splice(idx, 1);
         if(selectedCartIndex === idx) selectedCartIndex = cart.length ? 0 : null;
         renderCart();
     };
+
     window.clearCart = () => { cart = []; selectedCartIndex = null; renderCart(); };
 
     const getItemTotal = (it) => Number(it.basePrice || 0) + (it.addons || []).reduce((s, a) => s + Number(a.price || 0), 0);
@@ -752,49 +665,119 @@
         const list = document.getElementById("cart-list");
         if(!cart.length) {
             list.innerHTML = `<p style="opacity:0.65; text-align:center; padding:30px 0;">لم يتم اختيار منتجات بعد</p>`;
-            document.getElementById("cart-total-val").innerText = "0 ج.م";
+            document.getElementById("cart-total-val").innerText = "0 جنيه مصري";
             return;
         }
         list.innerHTML = cart.map((item, i) => {
             const comp = item.addons.length ? `${item.name} + ${item.addons.map(a => a.name).join(" + ")}` : item.name;
             return `
-                <div class="cart-row" onclick="selectCartRow(${i})">
+                <div class="cart-row">
                     <div>
                         <div style="font-weight:800;">${item.name}</div>
-                        <div style="font-size:0.8rem; color:var(--primary); font-weight:700;">مكونات: ${comp}</div>
+                        <div style="font-size:0.8rem; color:var(--primary); font-weight:700;">${comp}</div>
                     </div>
                     <div style="text-align:left;">
-                        <strong>${getItemTotal(item)} ج.م</strong><br>
+                        <strong>${getItemTotal(item)} جنيه مصري</strong><br>
                         <button type="button" class="btn btn-danger" style="padding:2px 8px; font-size:0.75rem; margin-top:4px;" onclick="removeCartRow(${i}, event)">حذف</button>
                     </div>
                 </div>
             `;
         }).join("");
-        document.getElementById("cart-total-val").innerText = getCartTotal() + " ج.م";
+        document.getElementById("cart-total-val").innerText = `${getCartTotal()} جنيه مصري`;
     }
 
+    /* تعليق الطلب لحين وصول التحويل */
+    async function pauseCurrentOrder() {
+        if(!cart.length) return alert("لا يوجد طلب في السلة لتعليقه");
+        const entry = {
+            id: "pz_" + Date.now(),
+            customerName: document.getElementById("chk-name").value.trim() || "عميل",
+            customerPhone: document.getElementById("chk-phone").value.trim() || "-",
+            items: [...cart],
+            total: getCartTotal(),
+            method: payMethod,
+            pausedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+        pausedOrders.unshift(entry);
+        saveLocal();
+        renderPausedOrders();
+        await set(ref(db, "pausedOrders"), pausedOrders).catch(() => {});
+        clearCart();
+        closeCheckoutModal();
+        alert("تم نقل الطلب إلى Paused Orders لحين وصول التحويل");
+    }
+
+    window.pauseCurrentOrder = pauseCurrentOrder;
+    window.pauseCurrentOrderFromModal = pauseCurrentOrder;
+
+    window.resumePausedOrder = async (idx) => {
+        const target = pausedOrders[idx];
+        if(!target) return;
+        cart = [...target.items];
+        selectedCartIndex = cart.length ? 0 : null;
+        document.getElementById("chk-name").value = target.customerName === "عميل" ? "" : target.customerName;
+        document.getElementById("chk-phone").value = target.customerPhone === "-" ? "" : target.customerPhone;
+        pausedOrders.splice(idx, 1);
+        saveLocal();
+        renderPausedOrders();
+        renderCart();
+        await set(ref(db, "pausedOrders"), pausedOrders).catch(() => {});
+        const posBtn = document.querySelector(".tab-btn");
+        window.showTab("pos-tab", posBtn);
+    };
+
+    function renderPausedOrders() {
+        document.getElementById("paused-count").innerText = pausedOrders.length;
+        document.getElementById("paused-list").innerHTML = pausedOrders.map((p, i) => `
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div>
+                        <h3>${p.customerName} (${p.customerPhone}) — <span style="color:var(--amber);">Paused (${p.method})</span></h3>
+                        <p style="margin-top:4px;">${p.items.map(it => it.name + (it.addons?.length ? ' + ' + it.addons.join(' + ') : '')).join(' ، ')}</p>
+                        <strong>الإجمالي: ${p.total} جنيه مصري</strong> — ${p.pausedAt}
+                    </div>
+                    <button type="button" class="btn btn-success" onclick="resumePausedOrder(${i})">استكمال الطلب / وصل التحويل</button>
+                </div>
+            </div>
+        `).join("") || "<p>لا توجد طلبات معلقة حالياً.</p>";
+    }
+
+    /* Checkout + إرسال QR لشاشة العميل */
     window.openCheckoutModal = () => {
         if(!cart.length) return alert("السلة فارغة!");
         const total = getCartTotal();
-        document.getElementById("chk-total").innerText = total + " ج.م";
-        document.getElementById("transfer-amt").innerText = total + " ج.م";
+        document.getElementById("chk-total").innerText = `${total} جنيه مصري`;
         document.getElementById("cash-received-input").value = 0;
-        document.getElementById("transfer-confirmed").checked = false;
-        chooseMethod("كاش");
         recalcCash();
         document.getElementById("checkout-modal").style.display = "flex";
+        chooseMethod("كاش");
     };
 
     window.closeCheckoutModal = () => { document.getElementById("checkout-modal").style.display = "none"; };
 
-    window.chooseMethod = (method) => {
+    window.chooseMethod = async (method) => {
         payMethod = method;
         document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("active"));
-        if(method === "كاش") document.getElementById("m-cash").classList.add("active");
+        if(method === "تيلدا") document.getElementById("m-tilda").classList.add("active");
         if(method === "إنستا باي") document.getElementById("m-insta").classList.add("active");
-        if(method === "تيلدا") document.getElementById("m-telda").classList.add("active");
+        if(method === "كاش") document.getElementById("m-cash").classList.add("active");
+
+        document.getElementById("tilda-box").style.display = method === "تيلدا" ? "block" : "none";
+        document.getElementById("insta-box").style.display = method === "إنستا باي" ? "block" : "none";
         document.getElementById("cash-box").style.display = method === "كاش" ? "block" : "none";
-        document.getElementById("transfer-box").style.display = method === "كاش" ? "none" : "block";
+
+        const total = getCartTotal();
+        const qrSrc = method === "تيلدا" ? "tilda.jpeg" : (method === "إنستا باي" ? "Instapay.jpeg" : "");
+        const fallbackQr = method === "تيلدا" ? "138717.jpg" : (method === "إنستا باي" ? "138721.jpg" : "");
+
+        await set(ref(db, "customerCheckoutView"), {
+            active: method === "تيلدا" || method === "إنستا باي",
+            method,
+            amount: total,
+            qrSrc,
+            fallbackQr,
+            updatedAt: Date.now()
+        }).catch(() => {});
     };
 
     window.addCashAmt = (amt) => { const el = document.getElementById("cash-received-input"); el.value = (Number(el.value) || 0) + amt; recalcCash(); };
@@ -808,24 +791,13 @@
         const diff = paid - total;
         const el = document.getElementById("cash-change-display");
         el.style.color = diff >= 0 ? "#16a34a" : "#dc2626";
-        el.innerText = diff >= 0 ? `الباقي: ${diff} ج.م` : `متبقي: ${Math.abs(diff)} ج.م`;
-    }
-
-    function buildWhatsAppLink(phone, orderNum, statusText, total) {
-        const cleanPhone = (phone || "").replace(/\D/g, "");
-        if(!cleanPhone) return "";
-        const formatted = cleanPhone.startsWith("2") ? cleanPhone : "2" + cleanPhone;
-        const msg = encodeURIComponent(`مرحباً بك، تم تأكيد طلبك رقم #${orderNum} (${statusText}) بإجمالي ${total} ج.م. جاري تجهيز طلبك.`);
-        return `https://wa.me/${formatted}?text=${msg}`;
+        el.innerText = diff >= 0 ? `الباقي: ${diff} جنيه مصري` : `متبقي: ${Math.abs(diff)} جنيه مصري`;
     }
 
     window.completeCheckout = async () => {
         const total = getCartTotal();
         const paid = Number(document.getElementById("cash-received-input").value) || 0;
         if(payMethod === "كاش" && paid < total) return alert("المبلغ الكاش أقل من الإجمالي");
-        if((payMethod === "إنستا باي" || payMethod === "تيلدا") && !document.getElementById("transfer-confirmed").checked) {
-            return alert("أكد وصول التحويل أولاً");
-        }
 
         const snap = await get(ref(db, "orderCounter")).catch(() => null);
         const localCnt = Number(localStorage.getItem("local_order_counter") || "0");
@@ -833,23 +805,20 @@
         localStorage.setItem("local_order_counter", String(nextNum));
         set(ref(db, "orderCounter"), nextNum).catch(() => {});
 
-        const totalCost = cart.reduce((s, it) => s + Number(it.cost || 0), 0);
         const formattedItems = cart.map(it => ({ name: it.name, price: getItemTotal(it), cost: Number(it.cost || 0), addons: (it.addons||[]).map(a=>a.name) }));
-        const custName = document.getElementById("chk-name").value.trim() || "عميل الكاشير";
-        const custPhone = document.getElementById("chk-phone").value.trim() || "";
+        const custName = document.getElementById("chk-name").value.trim() || "عميل";
+        const custPhone = document.getElementById("chk-phone").value.trim() || "-";
         const changeAmt = payMethod === "كاش" ? (paid - total) : 0;
-        const cashierLabel = currentStaffName || "Cashier";
 
         const newRef = push(ref(db, "orders"));
-        const orderObj = {
+        const payload = {
             orderNum: nextNum,
             source: "Cashier",
-            cashierName: cashierLabel,
+            cashierName: currentStaffName || "Cashier",
             customerName: custName,
-            customerPhone: custPhone || "-",
+            customerPhone: custPhone,
             items: formattedItems,
             total,
-            totalCost,
             paymentMethod: payMethod,
             paidAmount: payMethod === "كاش" ? paid : total,
             changeAmount: changeAmt,
@@ -858,20 +827,13 @@
             createdAt: Date.now()
         };
 
-        ordersMap[newRef.key] = orderObj;
-        renderIncomingOrders();
-        renderAnalytics();
-        await set(newRef, orderObj).catch(() => {});
+        await set(newRef, payload).catch(() => {});
         await set(ref(db, "activeDisplayOrder"), nextNum).catch(() => {});
+        await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
 
-        const waUrl = buildWhatsAppLink(custPhone, nextNum, "Started Preparing", total);
         const box = document.getElementById("last-receipt-box");
         box.style.display = "block";
-        box.innerHTML = `
-            <strong>تم إتمام الطلب #${nextNum}</strong> | الكاشير: <strong>${cashierLabel}</strong> | الدفع: <strong>${payMethod}</strong> | الإجمالي: <strong>${total} ج.م</strong>
-            ${payMethod === "كاش" ? ` | المدفوع: ${paid} ج.م | الباقي: <strong>${changeAmt} ج.م</strong>` : ""}
-            ${waUrl ? `<div style="margin-top:8px;"><a href="${waUrl}" target="_blank" class="btn btn-whatsapp">إرسال رسالة واتساب للعميل</a></div>` : ""}
-        `;
+        box.innerHTML = `<strong>تم إتمام الطلب #${nextNum}</strong> | الدفع: <strong>${payMethod}</strong> | الإجمالي: <strong>${total} جنيه مصري</strong> ${payMethod === "كاش" ? `| الباقي: <strong>${changeAmt} جنيه مصري</strong>` : ""}`;
 
         document.getElementById("chk-name").value = "";
         document.getElementById("chk-phone").value = "";
@@ -881,70 +843,30 @@
 
     function renderIncomingOrders() {
         const list = Object.entries(ordersMap).sort((a,b) => (b[1].orderNum||0) - (a[1].orderNum||0));
-        document.getElementById("incoming-list").innerHTML = list.map(([key, o]) => {
-            const waUrl = buildWhatsAppLink(o.customerPhone, o.orderNum, o.status, o.total);
-            return `
-                <div class="card">
-                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                        <h3>#${o.orderNum} — ${o.customerName} (${o.customerPhone})</h3>
-                        <strong>[${o.source}] | الكاشير: ${o.cashierName || "-"} | الشيف: ${o.preparedBy || "-"} | الحالة: ${o.status}</strong>
-                    </div>
-                    <p style="margin-top:6px;">الأصناف: ${(o.items||[]).map(i => i.name + (i.addons?.length ? ' ('+i.addons.join(', ')+')' : '')).join(' ، ')}</p>
-                    <p>الإجمالي: <strong>${o.total} ج.م</strong> | الدفع: <strong>${o.paymentMethod}</strong></p>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-                        <button type="button" class="btn btn-success" ${o.sentToChef ? "disabled" : ""} onclick="sendOrderToChef('${key}')">
-                            ${o.sentToChef ? "مرسل للشيف ✓" : "قبول وإرسال للشيف"}
-                        </button>
-                        <button type="button" class="btn" onclick="showOnDisplay(${o.orderNum})">عرض على شاشة العميل</button>
-                        ${waUrl ? `<a href="${waUrl}" target="_blank" class="btn btn-whatsapp">رسالة واتساب</a>` : ""}
-                        <button type="button" class="btn btn-danger" onclick="cancelOrder('${key}')">إلغاء الطلب</button>
-                    </div>
+        document.getElementById("incoming-list").innerHTML = list.map(([key, o]) => `
+            <div class="card">
+                <h3>#${o.orderNum} — ${o.customerName} (${o.paymentMethod}) — ${o.total} جنيه مصري</h3>
+                <p style="margin-top:6px;">${(o.items||[]).map(i => i.name + (i.addons?.length ? ' ('+i.addons.join(', ')+')' : '')).join(' ، ')}</p>
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                    <button type="button" class="btn" onclick="showOnDisplay(${o.orderNum})">عرض على شاشة العميل</button>
+                    <button type="button" class="btn btn-danger" onclick="cancelOrder('${key}')">إلغاء</button>
                 </div>
-            `;
-        }).join("") || "<p>لا توجد طلبات حالياً.</p>";
+            </div>
+        `).join("") || "<p>لا توجد طلبات.</p>";
     }
 
-    window.sendOrderToChef = (key) => update(ref(db, `orders/${key}`), { status: "Started Preparing", sentToChef: true, cashierName: currentStaffName || "Cashier" });
     window.showOnDisplay = (num) => set(ref(db, "activeDisplayOrder"), num).catch(() => {});
     window.cancelOrder = (key) => update(ref(db, `orders/${key}`), { status: "Cancelled" });
     window.resetCounter = async () => {
-        if(confirm("بدء ترتيب الأوردرات من رقم 1؟")) {
-            localStorage.setItem("local_order_counter", "0");
-            await set(ref(db, "orderCounter"), 0).catch(() => {});
-        }
+        localStorage.setItem("local_order_counter", "0");
+        await set(ref(db, "orderCounter"), 0).catch(() => {});
     };
-
-    function renderAnalytics() {
-        const valid = Object.values(ordersMap).filter(o => o.status !== "Cancelled");
-        const rev = valid.reduce((s, o) => s + Number(o.total || 0), 0);
-        const cost = valid.reduce((s, o) => s + Number(o.totalCost || 0), 0);
-        document.getElementById("an-rev").innerText = rev + " ج.م";
-        document.getElementById("an-cost").innerText = cost + " ج.م";
-        document.getElementById("an-profit").innerText = (rev - cost) + " ج.م";
-        document.getElementById("an-count").innerText = valid.length;
-
-        const cap = Number(document.getElementById("an-capital").value) || 0;
-        const capRes = document.getElementById("an-capital-res");
-        if(cap > 0) {
-            capRes.innerText = rev >= cap ? `تم تغطية رأس المال — الربح فوقه: ${rev - cap} ج.م` : `لم يكتمل رأس المال بعد — المتبقي: ${cap - rev} ج.م`;
-        }
-
-        const pMap = {};
-        valid.forEach(o => (o.items || []).forEach(it => {
-            if(!pMap[it.name]) pMap[it.name] = { qty: 0, rev: 0, profit: 0 };
-            pMap[it.name].qty++;
-            pMap[it.name].rev += Number(it.price || 0);
-            pMap[it.name].profit += Number(it.price || 0) - Number(it.cost || 0);
-        }));
-        document.getElementById("an-items").innerHTML = Object.entries(pMap).map(([n, d]) =>
-            `<p style="padding:6px 0; border-bottom:1px solid var(--border);"><strong>${n}</strong> — عدد القطع: ${d.qty} | المبيعات: ${d.rev} ج.م | الربح: ${d.profit} ج.م</p>`
-        ).join("") || "<p>لا توجد مبيعات مسجلة.</p>";
-    }
 
     applySettings();
     renderPosProducts();
     renderAddonsBar();
     renderManageProducts();
+    renderPausedOrders();
     renderUsersList();
 </script>
 </body>
