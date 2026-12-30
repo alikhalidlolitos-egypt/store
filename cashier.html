@@ -12,7 +12,6 @@
             --text: #1c1917;
             --primary: #ea580c;
             --primary-hover: #c2410c;
-            --accent: #f59e0b;
             --border: #fed7aa;
             --success: #16a34a;
             --danger: #dc2626;
@@ -26,29 +25,15 @@
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
         body { background: var(--bg); color: var(--text); min-height: 100vh; position: relative; overflow-x: hidden; }
 
-        /* خلفية الإيموجيز المتحركة */
-        #emoji-bg {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-            display: none;
-        }
+        #emoji-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: none; }
         #emoji-bg.active { display: block; }
-        .floating-emoji {
-            position: absolute;
-            font-size: 2rem;
-            opacity: 0.14;
-            animation: floatUp linear infinite;
-        }
+        .floating-emoji { position: absolute; font-size: 2rem; opacity: 0.14; animation: floatUp linear infinite; }
         @keyframes floatUp {
             0% { transform: translateY(105vh) rotate(0deg); }
             100% { transform: translateY(-12vh) rotate(360deg); }
         }
 
         .app-layer { position: relative; z-index: 1; }
-
         .topbar {
             background: var(--card);
             border-bottom: 2px solid var(--border);
@@ -98,29 +83,15 @@
             align-items: center;
             gap: 12px;
             font-weight: 800;
-            animation: pulseAlarm 0.8s infinite alternate;
-        }
-        @keyframes pulseAlarm {
-            from { filter: brightness(1); }
-            to { filter: brightness(1.18); }
         }
 
         .section { display: none; padding: 18px; }
         .section.active { display: block; }
 
-        .pos-layout {
-            display: grid;
-            grid-template-columns: 1fr 370px;
-            gap: 18px;
-            align-items: start;
-        }
+        .pos-layout { display: grid; grid-template-columns: 1fr 370px; gap: 18px; align-items: start; }
         @media (max-width: 900px) { .pos-layout { grid-template-columns: 1fr; } }
 
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 12px;
-        }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
         .prod-tile {
             background: var(--card);
             border: 2px solid var(--border);
@@ -162,6 +133,21 @@
             font-weight: 700;
             font-size: 0.88rem;
         }
+
+        /* بوكسات الأد أون الصغيرة عند إضافة منتج */
+        .addon-builder-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+        .addon-mini-box {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 8px;
+            border-radius: 10px;
+            max-width: 520px;
+        }
+        .addon-mini-box input { margin: 0; }
+
         .cart-list { max-height: 300px; overflow-y: auto; margin: 12px 0; }
         .cart-row {
             border-bottom: 1px solid var(--border);
@@ -181,47 +167,14 @@
             padding-top: 10px;
         }
 
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.65);
-            z-index: 2000;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-        }
-        .modal-box {
-            background: var(--card);
-            color: var(--text);
-            width: 100%;
-            max-width: 490px;
-            border-radius: 16px;
-            padding: 22px;
-            max-height: 92vh;
-            overflow-y: auto;
-        }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; justify-content: center; align-items: center; padding: 16px; }
+        .modal-box { background: var(--card); color: var(--text); width: 100%; max-width: 490px; border-radius: 16px; padding: 22px; max-height: 92vh; overflow-y: auto; }
         .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-        .method-btn {
-            padding: 10px;
-            border-radius: 10px;
-            border: 2px solid var(--border);
-            background: var(--bg);
-            color: var(--text);
-            font-weight: 800;
-            cursor: pointer;
-        }
+        .method-btn { padding: 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer; }
         .method-btn.active { border-color: var(--primary); background: rgba(234, 88, 12, 0.14); }
         .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
-        .num-btn {
-            padding: 9px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--bg);
-            color: var(--text);
-            font-weight: 800;
-            cursor: pointer;
-        }
+        .num-btn { padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer; }
+
         input {
             width: 100%;
             padding: 9px;
@@ -332,10 +285,10 @@
     <!-- المستخدمين -->
     <div id="users-tab" class="section">
         <div class="card">
-            <h3>إضافة مستخدم جديد (كاشير / شيف / خدمة)</h3>
+            <h3>إضافة مستخدم جديد</h3>
             <input type="text" id="u-name" placeholder="اسم المستخدم (مثال: علي)">
             <input type="text" id="u-pin" placeholder="كود المستخدم (مثال: 1)">
-            <button class="btn btn-success" onclick="addStaffUser()">إضافة المستخدم</button>
+            <button type="button" class="btn btn-success" onclick="addStaffUser()">إضافة المستخدم</button>
         </div>
         <div class="card">
             <h3>قائمة المستخدمين</h3>
@@ -355,7 +308,7 @@
             <br>
             <label style="display:block; margin-top:8px;"><input type="checkbox" id="set-emoji-bg"> تفعيل خلفية الإيموجيز المتحركة</label>
             <input type="text" id="set-emoji-char" placeholder="إيموجي الخلفية (مثال: 🥐)">
-            <button class="btn" style="margin-top:8px;" onclick="saveSettings()">حفظ الإعدادات</button>
+            <button type="button" class="btn" style="margin-top:8px;" onclick="saveSettings()">حفظ الإعدادات</button>
         </div>
 
         <div class="card">
@@ -364,9 +317,15 @@
             <input type="text" id="new-en" placeholder="Product Name (EN)">
             <input type="number" id="new-cost" placeholder="التكلفة">
             <input type="number" id="new-price" placeholder="سعر البيع">
-            <input type="text" id="new-img" placeholder="رابط صورة أو إيموجي">
-            <input type="text" id="new-addons" placeholder="إضافات: اكسترا لوتس:15,نوتيلا:15">
-            <button class="btn btn-success" onclick="addProduct()">إضافة المنتج</button>
+            <input type="text" id="new-img" placeholder="رابط صورة أو إيموجي (مثال: 🥐)">
+
+            <div style="margin-top:8px;">
+                <strong>الإضافات (Add-ons):</strong>
+                <button type="button" class="btn btn-outline" style="margin-right:8px;" onclick="addAddonBox()">+ Add-on</button>
+                <div id="addon-builder-list" class="addon-builder-list"></div>
+            </div>
+
+            <button type="button" class="btn btn-success" style="margin-top:8px;" onclick="addProduct()">إضافة المنتج</button>
         </div>
 
         <div class="card">
@@ -382,7 +341,7 @@
         <h2>Checkout Screen</h2>
         <p style="margin-top:4px; font-weight:700;">المطلوب دفعه: <span id="chk-total" style="color:var(--primary); font-size:1.2rem;">0 ج.م</span></p>
         <input type="text" id="chk-name" placeholder="اسم العميل">
-        <input type="tel" id="chk-phone" placeholder="رقم العميل (مثال: 010xxxxxxxx)">
+        <input type="tel" id="chk-phone" placeholder="رقم العميل">
 
         <div class="method-grid">
             <button type="button" class="method-btn active" id="m-cash" onclick="chooseMethod('كاش')">كاش</button>
@@ -477,31 +436,32 @@
         }
     };
 
-    window.addStaffUser = () => {
+    window.addStaffUser = async () => {
         const name = document.getElementById('u-name').value.trim();
         const pin = document.getElementById('u-pin').value.trim();
         if(!name || !pin) return alert('أدخل اسم المستخدم والكود');
-        staffUsers.push({ id: 'u_' + Date.now(), name, pin });
-        set(ref(db, 'staffUsers'), staffUsers);
+        const nextList = [...staffUsers, { id: 'u_' + Date.now(), name, pin }];
+        await set(ref(db, 'staffUsers'), nextList);
         document.getElementById('u-name').value = '';
         document.getElementById('u-pin').value = '';
+        alert('تمت إضافة المستخدم');
     };
 
-    window.deleteStaffUser = (idx) => {
-        staffUsers.splice(idx, 1);
-        set(ref(db, 'staffUsers'), staffUsers);
+    window.deleteStaffUser = async (idx) => {
+        const nextList = staffUsers.filter((_, i) => i !== idx);
+        await set(ref(db, 'staffUsers'), nextList);
     };
 
     function renderUsersList() {
         document.getElementById('users-list').innerHTML = staffUsers.map((u, i) => `
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid var(--border);">
-                <span><strong>${u.name}</strong> — كود الدخول: <strong>${u.pin}</strong></span>
-                <button class="btn btn-danger" onclick="deleteStaffUser(${i})">حذف</button>
+                <span><strong>${u.name}</strong> — كود: <strong>${u.pin}</strong></span>
+                <button type="button" class="btn btn-danger" onclick="deleteStaffUser(${i})">حذف</button>
             </div>
         `).join('') || '<p>لا يوجد مستخدمون مضافون بعد.</p>';
     }
 
-    /* صوت تنبيه متواصل عند وصول طلب أونلاين جديد */
+    /* صوت تنبيه عند وصول طلب أونلاين جديد */
     let alarmInterval = null;
     let audioCtx = null;
     let knownOnlineIds = new Set();
@@ -531,10 +491,7 @@
 
     window.stopAlarm = () => {
         document.getElementById('alarm-banner').style.display = 'none';
-        if(alarmInterval) {
-            clearInterval(alarmInterval);
-            alarmInterval = null;
-        }
+        if(alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
     };
 
     const defaultAddons = [
@@ -582,11 +539,7 @@
 
     function renderFloatingEmojis() {
         const layer = document.getElementById('emoji-bg');
-        if(!settings.emojiBg) {
-            layer.classList.remove('active');
-            layer.innerHTML = '';
-            return;
-        }
+        if(!settings.emojiBg) { layer.classList.remove('active'); layer.innerHTML = ''; return; }
         layer.classList.add('active');
         const ch = settings.emojiChar || '🥐';
         layer.innerHTML = Array.from({ length: 14 }, (_, i) => {
@@ -599,9 +552,7 @@
 
     function applySettings() {
         document.documentElement.style.setProperty('--primary', settings.theme || '#ea580c');
-        if(settings.bgColor && !settings.dark) {
-            document.documentElement.style.setProperty('--bg', settings.bgColor);
-        }
+        if(settings.bgColor && !settings.dark) document.documentElement.style.setProperty('--bg', settings.bgColor);
         document.body.classList.toggle('dark', !!settings.dark);
         document.getElementById('set-name').value = settings.name || '';
         document.getElementById('set-grade').value = settings.grade || '';
@@ -614,7 +565,7 @@
         renderPosProducts();
     }
 
-    window.saveSettings = () => {
+    window.saveSettings = async () => {
         settings.name = document.getElementById('set-name').value;
         settings.grade = document.getElementById('set-grade').value;
         settings.theme = document.getElementById('set-color').value;
@@ -622,7 +573,7 @@
         settings.dark = document.getElementById('set-dark').checked;
         settings.emojiBg = document.getElementById('set-emoji-bg').checked;
         settings.emojiChar = document.getElementById('set-emoji-char').value.trim() || '🥐';
-        set(ref(db, 'settings'), settings);
+        await set(ref(db, 'settings'), settings);
         alert('تم حفظ الإعدادات');
     };
 
@@ -636,6 +587,69 @@
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(id).classList.add('active');
         btn.classList.add('active');
+    };
+
+    /* بوكسات الأد أون البسيطة */
+    window.addAddonBox = () => {
+        const list = document.getElementById('addon-builder-list');
+        const row = document.createElement('div');
+        row.className = 'addon-mini-box';
+        row.innerHTML = `
+            <input type="text" class="addon-name-inp" placeholder="اسم الإضافة (مثال: لوتس)">
+            <input type="number" class="addon-price-inp" placeholder="السعر" style="max-width:110px;">
+            <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">×</button>
+        `;
+        list.appendChild(row);
+    };
+
+    function collectAddonBoxes() {
+        const rows = document.querySelectorAll('#addon-builder-list .addon-mini-box');
+        const out = [];
+        rows.forEach(r => {
+            const name = r.querySelector('.addon-name-inp').value.trim();
+            const price = Number(r.querySelector('.addon-price-inp').value) || 0;
+            if(name) out.push({ name, price });
+        });
+        return out;
+    }
+
+    window.addProduct = async () => {
+        const nameAr = document.getElementById('new-ar').value.trim();
+        const nameEn = document.getElementById('new-en').value.trim();
+        const cost = Number(document.getElementById('new-cost').value) || 0;
+        const price = Number(document.getElementById('new-price').value) || 0;
+        const img = document.getElementById('new-img').value.trim() || '🥐';
+        const addons = collectAddonBoxes();
+
+        if(!nameAr && !nameEn) return alert('اكتب اسم المنتج');
+        const nextProducts = [...products, {
+            id: 'p_' + Date.now(),
+            nameAr: nameAr || nameEn,
+            nameEn: nameEn || nameAr,
+            cost,
+            price,
+            img,
+            addons
+        }];
+        await set(ref(db, 'products'), nextProducts);
+
+        ['new-ar','new-en','new-cost','new-price','new-img'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('addon-builder-list').innerHTML = '';
+        alert('تمت إضافة المنتج');
+    };
+
+    function renderManageProducts() {
+        document.getElementById('manage-list').innerHTML = products.map((p, i) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid var(--border);">
+                <span><strong>${p.nameAr}</strong> / ${p.nameEn} — تكلفة: ${p.cost} | بيع: ${p.price} ${(p.addons && p.addons.length) ? '| إضافات: ' + p.addons.map(a=>`${a.name} (+${a.price})`).join('، ') : ''}</span>
+                <button type="button" class="btn btn-danger" onclick="deleteProduct(${i})">حذف</button>
+            </div>
+        `).join('') || '<p>لا توجد منتجات حالياً.</p>';
+    }
+
+    window.deleteProduct = async (i) => {
+        const nextProducts = products.filter((_, idx) => idx !== i);
+        await set(ref(db, 'products'), nextProducts);
     };
 
     function renderPosProducts() {
@@ -874,34 +888,6 @@
             `<p style="padding:6px 0; border-bottom:1px solid var(--border);"><strong>${n}</strong> — عدد القطع: ${d.qty} | المبيعات: ${d.rev} ج.م | الربح: ${d.profit} ج.م</p>`
         ).join('') || '<p>لا توجد مبيعات مسجلة.</p>';
     }
-
-    window.addProduct = () => {
-        const nameAr = document.getElementById('new-ar').value.trim();
-        const nameEn = document.getElementById('new-en').value.trim();
-        const cost = Number(document.getElementById('new-cost').value) || 0;
-        const price = Number(document.getElementById('new-price').value) || 0;
-        const img = document.getElementById('new-img').value.trim() || '🥐';
-        const rawAddons = document.getElementById('new-addons').value.trim();
-        const addons = rawAddons ? rawAddons.split(',').map(pair => {
-            const [aName, aPrice] = pair.split(':');
-            return { name: (aName || '').trim(), price: Number(aPrice) || 0 };
-        }).filter(a => a.name) : [];
-        if(!nameAr && !nameEn) return alert('اكتب اسم المنتج');
-        products.push({ id: 'p_' + Date.now(), nameAr: nameAr || nameEn, nameEn: nameEn || nameAr, cost, price, img, addons });
-        set(ref(db, 'products'), products);
-        ['new-ar','new-en','new-cost','new-price','new-img','new-addons'].forEach(id => document.getElementById(id).value = '');
-    };
-
-    function renderManageProducts() {
-        document.getElementById('manage-list').innerHTML = products.map((p, i) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid var(--border);">
-                <span><strong>${p.nameAr}</strong> / ${p.nameEn} — تكلفة: ${p.cost} | بيع: ${p.price}</span>
-                <button class="btn btn-danger" onclick="deleteProduct(${i})">حذف</button>
-            </div>
-        `).join('');
-    }
-
-    window.deleteProduct = (i) => { products.splice(i, 1); set(ref(db, 'products'), products); };
 </script>
 </body>
 </html>
