@@ -11,10 +11,13 @@
         body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; text-align: center; }
         .display-card { background: var(--card); border: 2px solid var(--primary); border-radius: 24px; padding: 32px; max-width: 680px; width: 100%; }
         .total { font-size: 2.8rem; font-weight: 900; color: var(--accent); margin: 12px 0; }
-        .qr-big { width: 260px; height: 260px; object-fit: contain; background: #fff; border-radius: 16px; padding: 10px; margin: 14px auto; display: block; }
+        .choice-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+        .choice-btn { padding: 12px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+        .choice-btn.active { border-color: var(--primary); background: rgba(234, 88, 12, 0.22); }
+        .qr-big { width: 250px; height: 250px; object-fit: contain; background: #fff; border-radius: 16px; padding: 10px; margin: 12px auto; display: block; }
         #lock-screen { position: fixed; inset: 0; background: #120d0a; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; gap: 10px; }
         input, button { padding: 10px 18px; border-radius: 10px; border: none; font-family: 'Cairo', sans-serif; font-weight: 700; }
-        button { background: var(--primary); color: #fff; cursor: pointer; }
+        .unlock-btn { background: var(--primary); color: #fff; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -22,17 +25,17 @@
 <div id="lock-screen">
     <h2>دخول شاشة العميل</h2>
     <input type="password" id="pin" placeholder="أدخل كود الدخول" style="text-align:center;">
-    <button type="button" onclick="unlock()">دخول</button>
+    <button type="button" class="unlock-btn" onclick="unlock()">دخول</button>
 </div>
 
 <div class="display-card" id="content">
     <h1 style="color:var(--primary);">أهلاً بك</h1>
-    <p style="margin-top:8px; opacity:0.85;">بانتظار الطلب أو كود الدفع...</p>
+    <p style="margin-top:8px; opacity:0.85;">بانتظار الطلب أو شاشة الدفع...</p>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyD_sDrW_IprQuigzoL2sogLYYK98Y4b8ic",
@@ -63,16 +66,39 @@
     onValue(ref(db, "orders"), (s) => { orders = s.exists() ? s.val() : {}; draw(); });
     onValue(ref(db, "activeDisplayOrder"), (s) => { activeNum = s.exists() ? Number(s.val()) : null; draw(); });
 
+    window.pickMethodFromCustomer = async (method) => {
+        const amt = checkoutView ? Number(checkoutView.amount || 0) : 0;
+        const qrSrc = method === "تيلدا" ? "tilda.jpeg" : (method === "إنستا باي" ? "Instapay.jpeg" : "");
+        const fallbackQr = method === "تيلدا" ? "138717.jpg" : (method === "إنستا باي" ? "138721.jpg" : "");
+        await set(ref(db, "customerCheckoutView"), {
+            active: true,
+            method,
+            amount: amt,
+            qrSrc,
+            fallbackQr,
+            updatedAt: Date.now()
+        }).catch(() => {});
+    };
+
     function draw() {
         const box = document.getElementById("content");
         if(checkoutView && checkoutView.active) {
-            const src = checkoutView.qrSrc || (checkoutView.method === "تيلدا" ? "tilda.jpeg" : "Instapay.jpeg");
-            const fb = checkoutView.fallbackQr || (checkoutView.method === "تيلدا" ? "138717.jpg" : "138721.jpg");
+            const m = checkoutView.method || "كاش";
+            const src = m === "تيلدا" ? "tilda.jpeg" : "Instapay.jpeg";
+            const fb = m === "تيلدا" ? "138717.jpg" : "138721.jpg";
+            const qrHtml = (m === "تيلدا" || m === "إنستا باي")
+                ? `<img src="${src}" onerror="this.onerror=null; this.src='${fb}';" alt="${m} QR" class="qr-big"><p style="font-weight:800;">امسح QR للدفع عبر ${m}</p>`
+                : `<p style="font-weight:800; margin-top:10px;">الدفع كاش عند الكاشير</p>`;
+
             box.innerHTML = `
-                <h1 style="color:var(--primary);">الدفع عبر ${checkoutView.method}</h1>
-                <div class="total">${checkoutView.amount} جنيه مصري</div>
-                <img src="${src}" onerror="this.onerror=null; this.src='${fb}';" alt="QR Code" class="qr-big">
-                <p style="font-weight:700; opacity:0.9;">امسح الكود لإتمام التحويل</p>
+                <h1 style="color:var(--primary);">Checkout</h1>
+                <div class="total">${Number(checkoutView.amount || 0)} جنيه مصري</div>
+                <div class="choice-row">
+                    <button type="button" class="choice-btn ${m === 'تيلدا' ? 'active' : ''}" onclick="pickMethodFromCustomer('تيلدا')">تيلدا</button>
+                    <button type="button" class="choice-btn ${m === 'إنستا باي' ? 'active' : ''}" onclick="pickMethodFromCustomer('إنستا باي')">إنستا باي</button>
+                    <button type="button" class="choice-btn ${m === 'كاش' ? 'active' : ''}" onclick="pickMethodFromCustomer('كاش')">كاش</button>
+                </div>
+                ${qrHtml}
             `;
             return;
         }

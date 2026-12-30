@@ -24,7 +24,7 @@
             --border: #3b281e;
         }
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; position: relative; overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
 
         .topbar {
             background: var(--card);
@@ -57,8 +57,6 @@
             font-weight: 800;
             cursor: pointer;
             transition: 0.15s;
-            text-decoration: none;
-            display: inline-block;
         }
         .btn:hover { background: var(--primary-hover); }
         .btn-success { background: var(--success); }
@@ -135,7 +133,6 @@
             display: flex;
             justify-content: space-between;
             gap: 8px;
-            cursor: pointer;
         }
         .total-line {
             display: flex;
@@ -152,7 +149,7 @@
         .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
         .method-btn { padding: 11px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-weight: 900; cursor: pointer; }
         .method-btn.active { border-color: var(--primary); background: rgba(234, 88, 12, 0.14); }
-        .qr-preview-img { width: 210px; height: 210px; object-fit: contain; border-radius: 12px; border: 2px solid var(--border); background: #fff; margin: 8px auto; display: block; }
+        .qr-preview-img { width: 220px; height: 220px; object-fit: contain; border-radius: 12px; border: 2px solid var(--border); background: #fff; margin: 8px auto; display: block; }
         .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
         .num-btn { padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 800; cursor: pointer; }
 
@@ -189,11 +186,11 @@
 
 <div class="topbar">
     <div class="nav-group">
-        <button type="button" class="tab-btn active" onclick="showTab('pos-tab', this)">POS الكاشير</button>
-        <button type="button" class="tab-btn" onclick="showTab('paused-tab', this)">Paused Orders (<span id="paused-count">0</span>)</button>
-        <button type="button" class="tab-btn" onclick="showTab('incoming-tab', this)">الطلبات الواردة</button>
-        <button type="button" class="tab-btn" onclick="showTab('users-tab', this)">المستخدمين</button>
-        <button type="button" class="tab-btn" onclick="showTab('settings-tab', this)">الإعدادات والمنتجات</button>
+        <button type="button" id="btn-tab-pos" class="tab-btn active" onclick="showTab('pos-tab', this)">POS الكاشير</button>
+        <button type="button" id="btn-tab-paused" class="tab-btn" onclick="showTab('paused-tab', this)">Paused Orders (<span id="paused-count">0</span>)</button>
+        <button type="button" id="btn-tab-incoming" class="tab-btn" onclick="showTab('incoming-tab', this)">الطلبات الواردة</button>
+        <button type="button" id="btn-tab-users" class="tab-btn" onclick="showTab('users-tab', this)">المستخدمين</button>
+        <button type="button" id="btn-tab-settings" class="tab-btn" onclick="showTab('settings-tab', this)">الإعدادات والمنتجات</button>
     </div>
     <div class="nav-group">
         <span id="active-staff-label" style="font-weight:800; color:var(--primary);"></span>
@@ -227,7 +224,7 @@
             <div>
                 <div class="total-line">
                     <span>الإجمالي:</span>
-                    <span id="cart-total-val" style="color:var(--primary);">0 ج.م</span>
+                    <span id="cart-total-val" style="color:var(--primary);">0 جنيه مصري</span>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="btn btn-success" style="flex:1;" onclick="openCheckoutModal()">Checkout</button>
@@ -306,7 +303,6 @@
     <div class="modal-box">
         <h2>Checkout</h2>
         <div style="text-align:center; background:rgba(234,88,12,0.1); border:1px solid var(--border); padding:12px; border-radius:12px; margin:10px 0;">
-            <div style="font-size:0.9rem; opacity:0.8;">المبلغ المطلوب</div>
             <div id="chk-total" style="font-size:2rem; font-weight:900; color:var(--primary);">0 جنيه مصري</div>
         </div>
 
@@ -321,7 +317,7 @@
 
         <!-- عرض QR تيلدا -->
         <div id="tilda-box" style="display:none; text-align:center; background:var(--bg); border:1px solid var(--border); padding:12px; border-radius:12px; margin:10px 0;">
-            <p style="font-weight:800;">امسح كود QR للدفع عبر تيلدا — يتم عرضه أيضاً على شاشة العميل</p>
+            <p style="font-weight:800;">QR تيلدا ظاهر أيضاً على شاشة العميل</p>
             <img src="tilda.jpeg" onerror="this.onerror=null; this.src='138717.jpg';" alt="Tilda QR" class="qr-preview-img">
             <div style="display:flex; gap:8px; margin-top:10px;">
                 <button type="button" class="btn btn-amber" style="flex:1;" onclick="pauseCurrentOrderFromModal()">Pause Until Money Arrives</button>
@@ -331,7 +327,7 @@
 
         <!-- عرض QR إنستا باي -->
         <div id="insta-box" style="display:none; text-align:center; background:var(--bg); border:1px solid var(--border); padding:12px; border-radius:12px; margin:10px 0;">
-            <p style="font-weight:800;">امسح كود QR للدفع عبر إنستا باي — يتم عرضه أيضاً على شاشة العميل</p>
+            <p style="font-weight:800;">QR إنستا باي ظاهر أيضاً على شاشة العميل</p>
             <img src="Instapay.jpeg" onerror="this.onerror=null; this.src='138721.jpg';" alt="InstaPay QR" class="qr-preview-img">
             <div style="display:flex; gap:8px; margin-top:10px;">
                 <button type="button" class="btn btn-amber" style="flex:1;" onclick="pauseCurrentOrderFromModal()">Pause Until Money Arrives</button>
@@ -339,17 +335,18 @@
             </div>
         </div>
 
-        <!-- حساب الكاش -->
+        <!-- حساب الكاش بالأزرار المطلوبة فقط -->
         <div id="cash-box">
             <label>المبلغ المستلم كاش:</label>
             <input type="number" id="cash-received-input" value="0" oninput="recalcCash()">
             <div class="numpad">
-                <button type="button" class="num-btn" onclick="addCashAmt(5)">+5</button>
-                <button type="button" class="num-btn" onclick="addCashAmt(10)">+10</button>
-                <button type="button" class="num-btn" onclick="addCashAmt(20)">+20</button>
-                <button type="button" class="num-btn" onclick="addCashAmt(50)">+50</button>
-                <button type="button" class="num-btn" onclick="addCashAmt(100)">+100</button>
-                <button type="button" class="num-btn" onclick="addCashAmt(200)">+200</button>
+                <button type="button" class="num-btn" onclick="exactCash()">بالضبط</button>
+                <button type="button" class="num-btn" onclick="addCashAmt(200)">200+</button>
+                <button type="button" class="num-btn" onclick="addCashAmt(100)">100+</button>
+                <button type="button" class="num-btn" onclick="addCashAmt(50)">50+</button>
+                <button type="button" class="num-btn" onclick="addCashAmt(20)">20+</button>
+                <button type="button" class="num-btn" onclick="addCashAmt(10)">10+</button>
+                <button type="button" class="num-btn" onclick="addCashAmt(5)">5+</button>
                 <button type="button" class="num-btn" onclick="addCashDigit('1')">1</button>
                 <button type="button" class="num-btn" onclick="addCashDigit('2')">2</button>
                 <button type="button" class="num-btn" onclick="addCashDigit('3')">3</button>
@@ -361,7 +358,6 @@
                 <button type="button" class="num-btn" onclick="addCashDigit('9')">9</button>
                 <button type="button" class="num-btn" onclick="addCashDigit('0')">0</button>
                 <button type="button" class="num-btn" onclick="clearCashInput()">مسح</button>
-                <button type="button" class="num-btn" onclick="exactCash()">بالضبط</button>
             </div>
             <div id="cash-change-display" style="font-size:1.1rem; font-weight:800; color:var(--success); margin:8px 0;">الباقي: 0 جنيه مصري</div>
             <button type="button" class="btn btn-success" style="width:100%;" onclick="completeCheckout()">تأكيد وإتمام الطلب</button>
@@ -408,17 +404,17 @@
     let payMethod = "كاش";
 
     function saveLocal() {
-        localStorage.setItem("pos_products_v4", JSON.stringify(products));
-        localStorage.setItem("pos_users_v4", JSON.stringify(staffUsers));
-        localStorage.setItem("pos_paused_v4", JSON.stringify(pausedOrders));
-        localStorage.setItem("pos_settings_v4", JSON.stringify(settings));
+        localStorage.setItem("pos_products_v5", JSON.stringify(products));
+        localStorage.setItem("pos_users_v5", JSON.stringify(staffUsers));
+        localStorage.setItem("pos_paused_v5", JSON.stringify(pausedOrders));
+        localStorage.setItem("pos_settings_v5", JSON.stringify(settings));
     }
 
     try {
-        const p = JSON.parse(localStorage.getItem("pos_products_v4"));
-        const u = JSON.parse(localStorage.getItem("pos_users_v4"));
-        const pz = JSON.parse(localStorage.getItem("pos_paused_v4"));
-        const st = JSON.parse(localStorage.getItem("pos_settings_v4"));
+        const p = JSON.parse(localStorage.getItem("pos_products_v5"));
+        const u = JSON.parse(localStorage.getItem("pos_users_v5"));
+        const pz = JSON.parse(localStorage.getItem("pos_paused_v5"));
+        const st = JSON.parse(localStorage.getItem("pos_settings_v5"));
         if(Array.isArray(p)) products = p;
         if(Array.isArray(u)) staffUsers = u;
         if(Array.isArray(pz)) pausedOrders = pz;
@@ -450,8 +446,11 @@
 
     onValue(ref(db, "pausedOrders"), (snap) => {
         if(snap.exists()) {
-            pausedOrders = Array.isArray(snap.val()) ? snap.val().filter(Boolean) : Object.values(snap.val());
-            saveLocal();
+            const remote = Array.isArray(snap.val()) ? snap.val().filter(Boolean) : Object.values(snap.val());
+            if(remote.length >= pausedOrders.length) {
+                pausedOrders = remote;
+                saveLocal();
+            }
         }
         renderPausedOrders();
     });
@@ -467,6 +466,15 @@
     onValue(ref(db, "orders"), (snap) => {
         ordersMap = snap.exists() ? snap.val() : {};
         renderIncomingOrders();
+    });
+
+    /* استقبال اختيار العميل من شاشة cashd.html إذا ضغط هناك */
+    onValue(ref(db, "customerCheckoutView"), (snap) => {
+        if(!snap.exists()) return;
+        const v = snap.val();
+        if(v && v.active && v.method && document.getElementById("checkout-modal").style.display === "flex") {
+            syncMethodUI(v.method);
+        }
     });
 
     window.unlockCashier = () => {
@@ -542,8 +550,10 @@
     window.showTab = (id, btn) => {
         document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.getElementById(id).classList.add("active");
-        btn.classList.add("active");
+        const sec = document.getElementById(id);
+        if(sec) sec.classList.add("active");
+        const targetBtn = btn || document.getElementById("btn-tab-" + id.replace("-tab", ""));
+        if(targetBtn) targetBtn.classList.add("active");
     };
 
     window.handleFileImg = (ev) => {
@@ -656,7 +666,12 @@
         renderCart();
     };
 
-    window.clearCart = () => { cart = []; selectedCartIndex = null; renderCart(); };
+    window.clearCart = () => {
+        cart = [];
+        selectedCartIndex = null;
+        renderCart();
+        set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
+    };
 
     const getItemTotal = (it) => Number(it.basePrice || 0) + (it.addons || []).reduce((s, a) => s + Number(a.price || 0), 0);
     const getCartTotal = () => cart.reduce((s, it) => s + getItemTotal(it), 0);
@@ -686,23 +701,25 @@
         document.getElementById("cart-total-val").innerText = `${getCartTotal()} جنيه مصري`;
     }
 
-    /* تعليق الطلب لحين وصول التحويل */
     async function pauseCurrentOrder() {
         if(!cart.length) return alert("لا يوجد طلب في السلة لتعليقه");
         const entry = {
             id: "pz_" + Date.now(),
             customerName: document.getElementById("chk-name").value.trim() || "عميل",
             customerPhone: document.getElementById("chk-phone").value.trim() || "-",
-            items: [...cart],
+            items: JSON.parse(JSON.stringify(cart)),
             total: getCartTotal(),
             method: payMethod,
             pausedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         };
-        pausedOrders.unshift(entry);
+        pausedOrders = [entry, ...pausedOrders];
         saveLocal();
         renderPausedOrders();
         await set(ref(db, "pausedOrders"), pausedOrders).catch(() => {});
-        clearCart();
+        await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
+        cart = [];
+        selectedCartIndex = null;
+        renderCart();
         closeCheckoutModal();
         alert("تم نقل الطلب إلى Paused Orders لحين وصول التحويل");
     }
@@ -713,7 +730,7 @@
     window.resumePausedOrder = async (idx) => {
         const target = pausedOrders[idx];
         if(!target) return;
-        cart = [...target.items];
+        cart = JSON.parse(JSON.stringify(target.items || []));
         selectedCartIndex = cart.length ? 0 : null;
         document.getElementById("chk-name").value = target.customerName === "عميل" ? "" : target.customerName;
         document.getElementById("chk-phone").value = target.customerPhone === "-" ? "" : target.customerPhone;
@@ -722,8 +739,7 @@
         renderPausedOrders();
         renderCart();
         await set(ref(db, "pausedOrders"), pausedOrders).catch(() => {});
-        const posBtn = document.querySelector(".tab-btn");
-        window.showTab("pos-tab", posBtn);
+        window.showTab("pos-tab", document.getElementById("btn-tab-pos"));
     };
 
     function renderPausedOrders() {
@@ -733,29 +749,16 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h3>${p.customerName} (${p.customerPhone}) — <span style="color:var(--amber);">Paused (${p.method})</span></h3>
-                        <p style="margin-top:4px;">${p.items.map(it => it.name + (it.addons?.length ? ' + ' + it.addons.join(' + ') : '')).join(' ، ')}</p>
+                        <p style="margin-top:4px;">${(p.items||[]).map(it => it.name + (it.addons?.length ? ' + ' + it.addons.join(' + ') : '')).join(' ، ')}</p>
                         <strong>الإجمالي: ${p.total} جنيه مصري</strong> — ${p.pausedAt}
                     </div>
-                    <button type="button" class="btn btn-success" onclick="resumePausedOrder(${i})">استكمال الطلب / وصل التحويل</button>
+                    <button type="button" class="btn btn-success" onclick="resumePausedOrder(${i})">استكمال الطلب</button>
                 </div>
             </div>
         `).join("") || "<p>لا توجد طلبات معلقة حالياً.</p>";
     }
 
-    /* Checkout + إرسال QR لشاشة العميل */
-    window.openCheckoutModal = () => {
-        if(!cart.length) return alert("السلة فارغة!");
-        const total = getCartTotal();
-        document.getElementById("chk-total").innerText = `${total} جنيه مصري`;
-        document.getElementById("cash-received-input").value = 0;
-        recalcCash();
-        document.getElementById("checkout-modal").style.display = "flex";
-        chooseMethod("كاش");
-    };
-
-    window.closeCheckoutModal = () => { document.getElementById("checkout-modal").style.display = "none"; };
-
-    window.chooseMethod = async (method) => {
+    function syncMethodUI(method) {
         payMethod = method;
         document.querySelectorAll(".method-btn").forEach(b => b.classList.remove("active"));
         if(method === "تيلدا") document.getElementById("m-tilda").classList.add("active");
@@ -765,19 +768,41 @@
         document.getElementById("tilda-box").style.display = method === "تيلدا" ? "block" : "none";
         document.getElementById("insta-box").style.display = method === "إنستا باي" ? "block" : "none";
         document.getElementById("cash-box").style.display = method === "كاش" ? "block" : "none";
+    }
 
+    async function pushCheckoutDisplay(method) {
         const total = getCartTotal();
         const qrSrc = method === "تيلدا" ? "tilda.jpeg" : (method === "إنستا باي" ? "Instapay.jpeg" : "");
         const fallbackQr = method === "تيلدا" ? "138717.jpg" : (method === "إنستا باي" ? "138721.jpg" : "");
-
         await set(ref(db, "customerCheckoutView"), {
-            active: method === "تيلدا" || method === "إنستا باي",
+            active: true,
             method,
             amount: total,
             qrSrc,
             fallbackQr,
             updatedAt: Date.now()
         }).catch(() => {});
+    }
+
+    window.openCheckoutModal = async () => {
+        if(!cart.length) return alert("السلة فارغة!");
+        const total = getCartTotal();
+        document.getElementById("chk-total").innerText = `${total} جنيه مصري`;
+        document.getElementById("cash-received-input").value = 0;
+        recalcCash();
+        syncMethodUI("كاش");
+        document.getElementById("checkout-modal").style.display = "flex";
+        await pushCheckoutDisplay("كاش");
+    };
+
+    window.closeCheckoutModal = async () => {
+        document.getElementById("checkout-modal").style.display = "none";
+        await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
+    };
+
+    window.chooseMethod = async (method) => {
+        syncMethodUI(method);
+        await pushCheckoutDisplay(method);
     };
 
     window.addCashAmt = (amt) => { const el = document.getElementById("cash-received-input"); el.value = (Number(el.value) || 0) + amt; recalcCash(); };
@@ -837,8 +862,10 @@
 
         document.getElementById("chk-name").value = "";
         document.getElementById("chk-phone").value = "";
-        clearCart();
-        closeCheckoutModal();
+        cart = [];
+        selectedCartIndex = null;
+        renderCart();
+        document.getElementById("checkout-modal").style.display = "none";
     };
 
     function renderIncomingOrders() {
@@ -855,7 +882,10 @@
         `).join("") || "<p>لا توجد طلبات.</p>";
     }
 
-    window.showOnDisplay = (num) => set(ref(db, "activeDisplayOrder"), num).catch(() => {});
+    window.showOnDisplay = async (num) => {
+        await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
+        await set(ref(db, "activeDisplayOrder"), num).catch(() => {});
+    };
     window.cancelOrder = (key) => update(ref(db, `orders/${key}`), { status: "Cancelled" });
     window.resetCounter = async () => {
         localStorage.setItem("local_order_counter", "0");
