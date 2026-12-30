@@ -238,7 +238,10 @@
 
 <!-- الطلبات المعلقة Paused Orders -->
 <div id="paused-tab" class="section">
-    <h2>Paused Orders (طلبات بانتظار وصول التحويل)</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h2>Paused Orders (طلبات بانتظار وصول التحويل)</h2>
+        <button type="button" class="btn btn-danger" onclick="clearAllPausedOrders()">مسح الكل</button>
+    </div>
     <div id="paused-list" style="margin-top:12px;"></div>
 </div>
 
@@ -335,7 +338,7 @@
             </div>
         </div>
 
-        <!-- حساب الكاش بالأزرار المطلوبة فقط -->
+        <!-- حساب الكاش -->
         <div id="cash-box">
             <label>المبلغ المستلم كاش:</label>
             <input type="number" id="cash-received-input" value="0" oninput="recalcCash()">
@@ -404,17 +407,17 @@
     let payMethod = "كاش";
 
     function saveLocal() {
-        localStorage.setItem("pos_products_v5", JSON.stringify(products));
-        localStorage.setItem("pos_users_v5", JSON.stringify(staffUsers));
-        localStorage.setItem("pos_paused_v5", JSON.stringify(pausedOrders));
-        localStorage.setItem("pos_settings_v5", JSON.stringify(settings));
+        localStorage.setItem("pos_products_v6", JSON.stringify(products));
+        localStorage.setItem("pos_users_v6", JSON.stringify(staffUsers));
+        localStorage.setItem("pos_paused_v6", JSON.stringify(pausedOrders));
+        localStorage.setItem("pos_settings_v6", JSON.stringify(settings));
     }
 
     try {
-        const p = JSON.parse(localStorage.getItem("pos_products_v5"));
-        const u = JSON.parse(localStorage.getItem("pos_users_v5"));
-        const pz = JSON.parse(localStorage.getItem("pos_paused_v5"));
-        const st = JSON.parse(localStorage.getItem("pos_settings_v5"));
+        const p = JSON.parse(localStorage.getItem("pos_products_v6"));
+        const u = JSON.parse(localStorage.getItem("pos_users_v6"));
+        const pz = JSON.parse(localStorage.getItem("pos_paused_v6"));
+        const st = JSON.parse(localStorage.getItem("pos_settings_v6"));
         if(Array.isArray(p)) products = p;
         if(Array.isArray(u)) staffUsers = u;
         if(Array.isArray(pz)) pausedOrders = pz;
@@ -446,11 +449,8 @@
 
     onValue(ref(db, "pausedOrders"), (snap) => {
         if(snap.exists()) {
-            const remote = Array.isArray(snap.val()) ? snap.val().filter(Boolean) : Object.values(snap.val());
-            if(remote.length >= pausedOrders.length) {
-                pausedOrders = remote;
-                saveLocal();
-            }
+            pausedOrders = Array.isArray(snap.val()) ? snap.val().filter(Boolean) : Object.values(snap.val());
+            saveLocal();
         }
         renderPausedOrders();
     });
@@ -461,6 +461,7 @@
             saveLocal();
         }
         applySettings();
+        syncLiveCartToCustomer();
     });
 
     onValue(ref(db, "orders"), (snap) => {
@@ -468,7 +469,6 @@
         renderIncomingOrders();
     });
 
-    /* استقبال اختيار العميل من شاشة cashd.html إذا ضغط هناك */
     onValue(ref(db, "customerCheckoutView"), (snap) => {
         if(!snap.exists()) return;
         const v = snap.val();
@@ -537,6 +537,7 @@
         saveLocal();
         applySettings();
         await set(ref(db, "settings"), settings).catch(() => {});
+        await syncLiveCartToCustomer();
         alert("تم حفظ الإعدادات");
     };
 
@@ -645,36 +646,55 @@
         `).join("") || "<span style='opacity:0.7;'>لا توجد إضافات مضافة بعد.</span>";
     }
 
-    window.selectProductToCart = (idx) => {
+    const getItemTotal = (it) => Number(it.basePrice || 0) + (it.addons || []).reduce((s, a) => s + Number(a.price || 0), 0);
+    const getCartTotal = () => cart.reduce((s, it) => s + getItemTotal(it), 0);
+
+    async function syncLiveCartToCustomer() {
+        const itemsPreview = cart.map(it => ({
+            name: it.name,
+            addons: (it.addons || []).map(a => a.name),
+            price: getItemTotal(it)
+        }));
+        await set(ref(db, "customerLiveCart"), {
+            hasItems: cart.length > 0,
+            storeName: settings.name || "",
+            items: itemsPreview,
+            total: getCartTotal(),
+            updatedAt: Date.now()
+        }).catch(() => {});
+    }
+
+    window.selectProductToCart = async (idx) => {
         const p = products[idx];
         cart.push({ name: p.name, basePrice: Number(p.price) || 0, cost: Number(p.cost) || 0, addons: [] });
         selectedCartIndex = cart.length - 1;
         renderCart();
+        await syncLiveCartToCustomer();
     };
 
-    window.applyAddon = (addonName, addonPrice) => {
+    window.applyAddon = async (addonName, addonPrice) => {
         if(!cart.length) return alert("اختر منتجاً أولاً");
         const targetIdx = (selectedCartIndex !== null && cart[selectedCartIndex]) ? selectedCartIndex : cart.length - 1;
         cart[targetIdx].addons.push({ name: addonName, price: addonPrice });
         renderCart();
+        await syncLiveCartToCustomer();
     };
 
-    window.removeCartRow = (idx, e) => {
+    window.removeCartRow = async (idx, e) => {
         e.stopPropagation();
         cart.splice(idx, 1);
         if(selectedCartIndex === idx) selectedCartIndex = cart.length ? 0 : null;
         renderCart();
+        await syncLiveCartToCustomer();
     };
 
-    window.clearCart = () => {
+    window.clearCart = async () => {
         cart = [];
         selectedCartIndex = null;
         renderCart();
-        set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
+        await set(ref(db, "customerLiveCart"), { hasItems: false, storeName: settings.name || "", items: [], total: 0 }).catch(() => {});
+        await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
     };
-
-    const getItemTotal = (it) => Number(it.basePrice || 0) + (it.addons || []).reduce((s, a) => s + Number(a.price || 0), 0);
-    const getCartTotal = () => cart.reduce((s, it) => s + getItemTotal(it), 0);
 
     function renderCart() {
         const list = document.getElementById("cart-list");
@@ -716,11 +736,12 @@
         saveLocal();
         renderPausedOrders();
         await set(ref(db, "pausedOrders"), pausedOrders).catch(() => {});
-        await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
         cart = [];
         selectedCartIndex = null;
         renderCart();
-        closeCheckoutModal();
+        document.getElementById("checkout-modal").style.display = "none";
+        await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
+        await set(ref(db, "customerLiveCart"), { hasItems: false, storeName: settings.name || "", items: [], total: 0 }).catch(() => {});
         alert("تم نقل الطلب إلى Paused Orders لحين وصول التحويل");
     }
 
@@ -739,7 +760,15 @@
         renderPausedOrders();
         renderCart();
         await set(ref(db, "pausedOrders"), pausedOrders).catch(() => {});
+        await syncLiveCartToCustomer();
         window.showTab("pos-tab", document.getElementById("btn-tab-pos"));
+    };
+
+    window.clearAllPausedOrders = async () => {
+        pausedOrders = [];
+        saveLocal();
+        renderPausedOrders();
+        await set(ref(db, "pausedOrders"), []).catch(() => {});
     };
 
     function renderPausedOrders() {
@@ -749,7 +778,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h3>${p.customerName} (${p.customerPhone}) — <span style="color:var(--amber);">Paused (${p.method})</span></h3>
-                        <p style="margin-top:4px;">${(p.items||[]).map(it => it.name + (it.addons?.length ? ' + ' + it.addons.join(' + ') : '')).join(' ، ')}</p>
+                        <p style="margin-top:4px;">${(p.items||[]).map(it => it.name + (it.addons?.length ? ' + ' + it.addons.map(a => a.name || a).join(' + ') : '')).join(' ، ')}</p>
                         <strong>الإجمالي: ${p.total} جنيه مصري</strong> — ${p.pausedAt}
                     </div>
                     <button type="button" class="btn btn-success" onclick="resumePausedOrder(${i})">استكمال الطلب</button>
@@ -772,12 +801,18 @@
 
     async function pushCheckoutDisplay(method) {
         const total = getCartTotal();
+        const itemsPreview = cart.map(it => ({
+            name: it.name,
+            addons: (it.addons || []).map(a => a.name),
+            price: getItemTotal(it)
+        }));
         const qrSrc = method === "تيلدا" ? "tilda.jpeg" : (method === "إنستا باي" ? "Instapay.jpeg" : "");
         const fallbackQr = method === "تيلدا" ? "138717.jpg" : (method === "إنستا باي" ? "138721.jpg" : "");
         await set(ref(db, "customerCheckoutView"), {
             active: true,
             method,
             amount: total,
+            items: itemsPreview,
             qrSrc,
             fallbackQr,
             updatedAt: Date.now()
@@ -855,6 +890,7 @@
         await set(newRef, payload).catch(() => {});
         await set(ref(db, "activeDisplayOrder"), nextNum).catch(() => {});
         await set(ref(db, "customerCheckoutView"), { active: false }).catch(() => {});
+        await set(ref(db, "customerLiveCart"), { hasItems: false, storeName: settings.name || "", items: [], total: 0 }).catch(() => {});
 
         const box = document.getElementById("last-receipt-box");
         box.style.display = "block";
